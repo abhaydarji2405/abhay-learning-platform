@@ -13,6 +13,7 @@ import { langFromFence } from "@/lib/runner/transform";
 import { modeFor, playgroundHref } from "@/lib/runner/share";
 import { ConsoleView, PreviewFrame } from "@/components/playground/RunnerOutput";
 import type { EditorLang } from "@/components/playground/CodeEditor";
+import { track } from "@/lib/analytics";
 
 const CodeEditor = dynamic(() => import("@/components/playground/CodeEditor"), {
   ssr: false,
@@ -96,6 +97,7 @@ export function CodeBlock({
   const run = useCallback(() => {
     if (!runtime) return;
     setRan(true);
+    track("code_run", { surface: "lesson", runtime, mode: lang.toLowerCase(), edited: source !== code });
     if (runtime === "sql") {
       sqlRunner.run(source);
       return;
@@ -105,11 +107,12 @@ export function CodeBlock({
       lang: lang.toLowerCase() === "html" ? "html" : langFromFence(lang),
       code: source,
     });
-  }, [runtime, lang, source, runner, sqlRunner]);
+  }, [runtime, lang, source, code, runner, sqlRunner]);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(source);
+      track("code_copy", { surface: "lesson", runtime: runtime ?? "none", mode: lang.toLowerCase() });
       setCopied(true);
       setTimeout(() => setCopied(false), 1400);
     } catch {}
@@ -118,6 +121,7 @@ export function CodeBlock({
   const router = useRouter();
   const openInPlayground = () => {
     if (!runtime) return;
+    track("code_open_playground", { surface: "lesson", runtime, mode: lang.toLowerCase() });
     const s = modeFor(runtime, lang);
     const state = s.mode === "web" && lang.toLowerCase() === "html" ? { ...s, html: source, code: "" } : { ...s, code: source };
     router.push(playgroundHref(state));
@@ -159,7 +163,10 @@ export function CodeBlock({
                   if (editing) {
                     setSource(code);
                     setEditing(false);
-                  } else setEditing(true);
+                  } else {
+                    setEditing(true);
+                    track("code_edit", { surface: "lesson", runtime, mode: lang.toLowerCase() });
+                  }
                 }}
               >
                 {editing ? <RotateCcw size={13} /> : <Pencil size={13} />}

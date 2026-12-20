@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CircleHelp, Eye, EyeOff, RotateCcw, ThumbsUp } from "lucide-react";
 import { progress, useProgress } from "@/lib/progress/store";
+import { track } from "@/lib/analytics";
 
 export function QuestionCard({
   id,
@@ -60,7 +61,10 @@ export function QuestionCard({
       <div className="mb-3 mt-1 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            if (!open) track("question_reveal", { position: num });
+            setOpen(!open);
+          }}
           className="btn btn-ghost btn-sm"
           aria-expanded={open}
         >
@@ -78,14 +82,20 @@ export function QuestionCard({
               <span className="text-xs text-muted">Did you know it?</span>
               <button
                 type="button"
-                onClick={() => progress.grade(cardId, "good")}
+                onClick={() => {
+                  progress.grade(cardId, "good");
+                  track("question_self_grade", { grade: "good", surface: "lesson", position: num });
+                }}
                 className="btn btn-sm border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-300"
               >
                 <ThumbsUp size={13} /> Yes
               </button>
               <button
                 type="button"
-                onClick={() => progress.grade(cardId, "again")}
+                onClick={() => {
+                  progress.grade(cardId, "again");
+                  track("question_self_grade", { grade: "again", surface: "lesson", position: num });
+                }}
                 className="btn btn-sm border border-amber-500/30 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 dark:text-amber-300"
               >
                 <RotateCcw size={13} /> Review again

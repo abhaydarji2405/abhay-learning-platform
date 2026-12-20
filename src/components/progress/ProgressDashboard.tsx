@@ -7,6 +7,7 @@ import { ArrowRight, BookOpenCheck, Brain, Download, Flame, Trash2, Trophy, Uplo
 import { mastered, progress, streak, useHydrated, useProgress } from "@/lib/progress/store";
 import { ProgressBar, ProgressRing } from "@/components/ui/ProgressRing";
 import type { TrackLite } from "@/components/home/ProgressCards";
+import { track } from "@/lib/analytics";
 
 function lastNDays(n: number) {
   const out: string[] = [];
@@ -41,14 +42,17 @@ export function ProgressDashboard({ tracks }: { tracks: TrackLite[] }) {
     a.download = `learning-lab-progress-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    track("progress_export", { completed_count: done });
     setMsg({ ok: true, text: "Backup downloaded." });
   };
 
   const importFile = async (f: File) => {
     try {
       progress.importJson(await f.text());
+      track("progress_import", { success: true });
       setMsg({ ok: true, text: "Progress restored from the backup." });
     } catch (e) {
+      track("progress_import", { success: false });
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not read that file." });
     }
   };
@@ -155,6 +159,7 @@ export function ProgressDashboard({ tracks }: { tracks: TrackLite[] }) {
               <button
                 className="btn btn-sm bg-rose-500 text-white hover:bg-rose-600"
                 onClick={() => {
+                  track("progress_reset", { completed_count: done });
                   progress.reset();
                   setConfirmReset(false);
                   setMsg({ ok: true, text: "Progress erased." });

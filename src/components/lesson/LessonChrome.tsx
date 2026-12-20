@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleCheck, PanelLeft, Par
 import { progress, useHydrated, useProgress } from "@/lib/progress/store";
 import { ProgressBar } from "@/components/ui/ProgressRing";
 import type { TocItem } from "@/lib/content/types";
+import { track as trackEvent } from "@/lib/analytics";
 
 export interface SidebarCourse {
   slug: string;
@@ -255,7 +256,35 @@ export function VisitTracker(props: { chapterKey: string; href: string; title: s
   const { chapterKey, href, title, course, track } = props;
   useEffect(() => {
     progress.visit({ key: chapterKey, href, title, course, track });
+    trackEvent("chapter_view", { content_title: title });
   }, [chapterKey, href, title, course, track]);
+
+  // chapter_read_progress at 25/50/75/100% of the article scrolled past, once each per visit
+  useEffect(() => {
+    const reached = new Set<number>();
+    let raf = 0;
+    const check = () => {
+      const el = document.getElementById("lesson-article");
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const seen = Math.min(1, (window.innerHeight - rect.top) / Math.max(1, rect.height));
+      for (const m of [25, 50, 75, 100]) {
+        if (seen * 100 >= m - 1 && !reached.has(m)) {
+          reached.add(m);
+          trackEvent("chapter_read_progress", { percent: m });
+        }
+      }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [chapterKey]);
   return null;
 }
 
@@ -309,6 +338,10 @@ export function LessonFooter({
               type="button"
               onClick={() => {
                 progress.setComplete(chapterKey, !done);
+                const total = courseProgress.keys.length;
+                const nowDone = count + (done ? -1 : 1);
+                trackEvent(done ? "chapter_uncomplete" : "chapter_complete", { completed_count: nowDone, total_count: total });
+                if (!done && nowDone === total) trackEvent("course_complete", { content_title: courseProgress.title, total_count: total });
                 if (!done) setBurst((b) => b + 1);
               }}
               className={`btn ${done ? "btn-ghost" : "btn-primary"} px-5 py-3`}
@@ -323,7 +356,7 @@ export function LessonFooter({
 
       <div className="grid gap-4 sm:grid-cols-2">
         {prev ? (
-          <Link href={prev.href} transitionTypes={["nav-back"]} className="card lift group p-5">
+          <Link href={prev.href} transitionTypes={["nav-back"]} data-track="lesson_prev" className="card lift group p-5">
             <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
               <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-1" /> Previous
             </span>
@@ -333,7 +366,7 @@ export function LessonFooter({
           <span />
         )}
         {next && (
-          <Link href={next.href} transitionTypes={["nav-forward"]} className="card lift group p-5 text-right">
+          <Link href={next.href} transitionTypes={["nav-forward"]} data-track="lesson_next" className="card lift group p-5 text-right">
             <span className="flex items-center justify-end gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
               Next <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </span>

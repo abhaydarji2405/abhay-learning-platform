@@ -36,8 +36,8 @@ export const site = {
   },
   /** the main site this one belongs to */
   mainSite: "https://www.abhaydarji.com",
-  /** optional Google Analytics 4 id (G-XXXX). Leave unset for no analytics. */
-  gaId: process.env.NEXT_PUBLIC_GA_ID ?? "",
+  /** Google Tag Manager container. GA4 is set up inside it. NEXT_PUBLIC_GTM_ID overrides; set it to "off" to disable. */
+  gtmId: process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-MKK8WG9D",
 };
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();

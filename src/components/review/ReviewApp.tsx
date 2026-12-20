@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Brain, CalendarClock, Eye, Layers, LoaderCircle, RotateCcw, Sparkles, Trophy } from "lucide-react";
 import type { QuestionRecord } from "@/lib/content/types";
 import { mastered, progress, useHydrated, useNow, useProgress, type Grade } from "@/lib/progress/store";
+import { track as trackEvent } from "@/lib/analytics";
 
 export interface ReviewTrack {
   slug: string;
@@ -83,6 +84,12 @@ export function ReviewApp({ tracks }: { tracks: ReviewTrack[] }) {
 
   const start = () => {
     const ids = [...due.sort((a, b) => state.cards[a.id].due - state.cards[b.id].due), ...fresh.slice(0, NEW_PER_SESSION)].map((q) => q.id);
+    trackEvent("review_session_start", {
+      session_size: ids.length,
+      total_count: due.length,
+      scope: effectiveScope,
+      content_name: course !== "all" ? course : track !== "all" ? track : "all",
+    });
     setQueue(ids);
     setPos(0);
     setShown(false);
@@ -95,13 +102,25 @@ export function ReviewApp({ tracks }: { tracks: ReviewTrack[] }) {
     (g: Grade) => {
       if (!current || !queue) return;
       progress.grade(current.id, g);
+      trackEvent("review_card_grade", { grade: g, surface: "review", content_name: current.courseTitle });
       setTally((t) => ({ ...t, [g]: t[g] + 1 }));
-      if (g === "again") setQueue([...queue, current.id]); // see it again this session
+      const nextQueue = g === "again" ? [...queue, current.id] : queue; // "again": see it again this session
+      if (g === "again") setQueue(nextQueue);
+      if (pos + 1 >= nextQueue.length) {
+        const graded = Object.values(tally).reduce((a, b) => a + b, 0) + 1;
+        const knew = tally.good + tally.easy + (g === "good" || g === "easy" ? 1 : 0);
+        trackEvent("review_session_complete", { session_size: graded, completed_count: knew, percent: Math.round((knew / graded) * 100) });
+      }
       setShown(false);
       setPos((p) => p + 1);
     },
-    [current, queue]
+    [current, queue, pos, tally]
   );
+
+  const endEarly = () => {
+    if (queue) trackEvent("review_session_end", { completed_count: pos, session_size: queue.length });
+    setQueue(null);
+  };
 
   useEffect(() => {
     if (!current) return;
@@ -129,7 +148,7 @@ export function ReviewApp({ tracks }: { tracks: ReviewTrack[] }) {
     return (
       <div className="mx-auto max-w-3xl px-5 pb-16 pt-8">
         <div className="mb-6 flex items-center gap-4">
-          <button className="btn btn-ghost btn-sm" onClick={() => setQueue(null)}>
+          <button className="btn btn-ghost btn-sm" onClick={endEarly}>
             End session
           </button>
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">

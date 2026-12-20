@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 type Theme = "light" | "dark";
 
@@ -17,7 +18,8 @@ export function useTheme() {
   return useSyncExternalStore(subscribe, get, () => "dark" as Theme);
 }
 
-export function setTheme(next: Theme) {
+export function setTheme(next: Theme, method: "toggle" | "palette" = "toggle") {
+  track("theme_change", { theme: next, method });
   const apply = () => {
     document.documentElement.dataset.theme = next;
     try {

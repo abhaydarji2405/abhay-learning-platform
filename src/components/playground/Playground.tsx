@@ -25,6 +25,7 @@ import { decodeState, encodeState, type PlaygroundMode, type PlaygroundState } f
 import { ConsoleView, PreviewFrame } from "./RunnerOutput";
 import type { EditorLang } from "./CodeEditor";
 import { TEMPLATES, type Template } from "./templates";
+import { track } from "@/lib/analytics";
 
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
@@ -183,10 +184,18 @@ export function Playground() {
   }, [state, strict, runner, sqlRunner]);
 
   const runRef = useRef(run);
+  const stateRef = useRef(state);
   useEffect(() => {
     runRef.current = run;
-  }, [run]);
+    stateRef.current = state;
+  }, [run, state]);
   const stableRun = useCallback(() => runRef.current(), []);
+  /** a run the learner asked for (button or ⌘/Ctrl+Enter), as opposed to the automatic live re-run */
+  const manualRun = useCallback((method: "button" | "keyboard") => {
+    track("code_run", { surface: "playground", mode: stateRef.current.mode, method });
+    runRef.current();
+  }, []);
+  const keyboardRun = useCallback(() => manualRun("keyboard"), [manualRun]);
 
   // first run after load, and live re-run for previews
   useEffect(() => {
@@ -206,6 +215,7 @@ export function Playground() {
 
   const switchMode = (mode: PlaygroundMode) => {
     if (mode === state.mode) return;
+    track("playground_mode_change", { mode });
     setDrafts((d) => ({ ...d, [state.mode]: state }));
     const next = drafts[mode] ?? firstTemplate(mode).state;
     setState(next);
@@ -225,6 +235,7 @@ export function Playground() {
   const reset = () => {
     const t = TEMPLATES.find((x) => x.state.mode === state.mode && x.label === state.title) ?? firstTemplate(state.mode);
     loadTemplate(t);
+    track("playground_reset", { mode: state.mode });
     flash("Reset to the starter code");
   };
 
@@ -237,8 +248,10 @@ export function Playground() {
     const url = `${window.location.origin}/playground#code=${encodeState(state)}`;
     try {
       await navigator.clipboard.writeText(url);
+      track("playground_share", { mode: state.mode, method: "clipboard" });
       flash("Link copied: anyone with it sees this code");
     } catch {
+      track("playground_share", { mode: state.mode, method: "prompt" });
       window.prompt("Copy this link", url);
     }
   };
@@ -325,7 +338,10 @@ export function Playground() {
                       {list.map((t) => (
                         <button
                           key={t.id}
-                          onClick={() => loadTemplate({ ...t, state: { ...t.state, title: t.label } })}
+                          onClick={() => {
+                            track("playground_template_load", { content_name: t.label, mode: t.state.mode });
+                            loadTemplate({ ...t, state: { ...t.state, title: t.label } });
+                          }}
                           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-fg-soft hover:bg-surface-2 hover:text-fg"
                         >
                           {t.label}
@@ -359,7 +375,7 @@ export function Playground() {
               <Square size={13} fill="currentColor" /> Stop
             </button>
           ) : (
-            <button className="btn btn-primary btn-sm" onClick={run} title="Run (⌘/Ctrl + Enter)">
+            <button className="btn btn-primary btn-sm" onClick={() => manualRun("button")} title="Run (⌘/Ctrl + Enter)">
               <Play size={13} fill="currentColor" /> Run
               <span className="kbd ml-1 hidden !border-black/15 !bg-black/10 !text-on-brand lg:inline">⌘↵</span>
             </button>
@@ -398,7 +414,7 @@ export function Playground() {
                 value={(state[active.id] as string | undefined) ?? ""}
                 onChange={(v) => update(active.id, v)}
                 lang={active.lang}
-                onRun={stableRun}
+                onRun={keyboardRun}
                 height="100%"
                 ariaLabel={`${active.name} editor`}
               />

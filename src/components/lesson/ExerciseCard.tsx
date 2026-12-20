@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CodeXml, Eye, EyeOff, Keyboard } from "lucide-react";
 import { playgroundHref } from "@/lib/runner/share";
+import { track } from "@/lib/analytics";
 
 export function ExerciseCard({
   id,
@@ -31,6 +32,7 @@ export function ExerciseCard({
     const starter = isReact
       ? `// Challenge: ${titleText}\n${lines.map((l) => `// ${l.trim()}`).join("\n")}\n\nexport default function App() {\n  return <div>Start here</div>;\n}\n`
       : `// Challenge: ${titleText}\n${lines.map((l) => `// ${l.trim()}`).join("\n")}\n\n`;
+    track("exercise_try", { content_name: titleText.slice(0, 100), position: num, mode: isReact ? "react" : "javascript" });
     router.push(playgroundHref({ mode: isReact ? "react" : "javascript", code: starter, title: titleText }));
   };
 
@@ -50,7 +52,15 @@ export function ExerciseCard({
           <CodeXml size={14} /> Try it in the playground
         </button>
         {solution && (
-          <button type="button" onClick={() => setOpen((v) => !v)} className="btn btn-ghost btn-sm" aria-expanded={open}>
+          <button
+            type="button"
+            onClick={() => {
+              if (!open) track("exercise_solution_reveal", { content_name: titleText.slice(0, 100), position: num });
+              setOpen(!open);
+            }}
+            className="btn btn-ghost btn-sm"
+            aria-expanded={open}
+          >
             {open ? <EyeOff size={14} /> : <Eye size={14} />}
             {open ? "Hide solution" : "Show solution"}
           </button>

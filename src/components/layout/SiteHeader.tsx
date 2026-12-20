@@ -157,7 +157,7 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
             <Search size={17} />
           </button>
           <ThemeToggle />
-          <Link href={firstChapter} className="btn btn-primary btn-sm hidden xl:inline-flex">
+          <Link href={firstChapter} data-track="header_start" className="btn btn-primary btn-sm hidden xl:inline-flex">
             Start learning <ArrowRight size={15} />
           </Link>
           <button
@@ -207,7 +207,7 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
                   Built by {site.author.name} <ArrowUpRight size={14} />
                 </a>
               </div>
-              <Link href={firstChapter} className="btn btn-primary w-full">
+              <Link href={firstChapter} data-track="mobile_menu_start" className="btn btn-primary w-full">
                 Start learning <ArrowRight size={16} />
               </Link>
             </div>

@@ -37,9 +37,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: "Analytics",
     body: (
       <>
-        Analytics is off unless the site owner turns it on. When it is on, Google Analytics 4 counts page views with anonymised IP
-        addresses so we can see which courses are useful. It never receives your progress or your code. You can block it with any
-        content blocker and the site keeps working.
+        The site uses Google Tag Manager and Google Analytics 4 to see which courses are useful and where people get stuck. It
+        records page views and actions such as opening a chapter, running an example, revealing an answer, finishing a chapter,
+        or what you type into site search. It never receives your code, your answers or your progress backup. Google Analytics
+        sets cookies to tell visits apart. You can block it with any content blocker and the site keeps working.
       </>
     ),
   },
@@ -73,7 +74,7 @@ export default function PrivacyPage() {
         <span className="eyebrow">Privacy</span>
         <h1 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-[1.05] text-fg">Your learning stays with you.</h1>
         <p className="lede mt-5">
-          The short version: no account, no tracking by default, and your progress lives only in your browser.
+          The short version: no account, anonymous usage analytics, and your progress lives only in your browser.
         </p>
         <div className="mt-12 flex flex-col">
           {sections.map((s, i) => (
@@ -88,7 +89,7 @@ export default function PrivacyPage() {
             </section>
           ))}
         </div>
-        <p className="mt-4 font-mono text-[0.72rem] text-mute-2">Last updated 19 December 2026</p>
+        <p className="mt-4 font-mono text-[0.72rem] text-mute-2">Last updated 20 December 2026</p>
       </div>
     </PageTransition>
   );

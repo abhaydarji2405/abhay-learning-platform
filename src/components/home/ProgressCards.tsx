@@ -94,7 +94,7 @@ export function TrackCard({ track, index }: { track: TrackLite; index: number })
         ))}
       </div>
       <div className="relative mt-auto flex flex-wrap items-center gap-3 pt-7">
-        <Link href={done ? nextCh.href : track.href} className="btn btn-primary">
+        <Link href={done ? nextCh.href : track.href} data-track={done ? "track_card_continue" : "track_card_start"} className="btn btn-primary">
           {done ? <Play size={15} /> : <Sparkles size={15} />}
           {done ? "Continue" : "Start learning"}
         </Link>
@@ -129,7 +129,7 @@ export function ContinueCard() {
           <p className="font-display text-lg font-semibold tracking-tight text-fg">New here? Start with JavaScript Foundations.</p>
           <p className="text-sm text-muted">Your progress is saved in this browser automatically. No account needed.</p>
         </div>
-        <Link href="/javascript/foundations" className="btn btn-primary">
+        <Link href="/javascript/foundations" data-track="new_visitor_begin" className="btn btn-primary">
           Begin <ArrowRight size={15} />
         </Link>
       </div>
@@ -148,7 +148,7 @@ export function ContinueCard() {
         <Stat icon={Flame} label="day streak" value={s} tone="text-orange-400" />
         <Stat icon={Trophy} label="chapters done" value={completed} tone="text-emerald-400" />
         <Stat icon={Brain} label="cards due" value={due} tone="text-violet-400" />
-        <Link href={state.last.href} className="btn btn-primary">
+        <Link href={state.last.href} data-track="resume_last_chapter" className="btn btn-primary">
           <Play size={15} /> Resume
         </Link>
       </div>
@@ -215,7 +215,7 @@ export function CourseCard({ course, index }: { course: CourseLite; index: numbe
           <span className="flex items-center gap-1">
             <CircleHelp size={14} /> {q} questions
           </span>
-          <Link href={nextCh.href} className="btn btn-ghost btn-sm ml-auto">
+          <Link href={nextCh.href} data-track={done ? "course_card_continue" : "course_card_start"} className="btn btn-ghost btn-sm ml-auto">
             {done ? "Continue" : "Start"} <ArrowRight size={14} />
           </Link>
         </div>

@@ -113,6 +113,7 @@ export default async function CoursePage(props: PageProps<"/[track]/[course]">) 
           <Link
             href={nextCourse.href}
             transitionTypes={["nav-forward"]}
+            data-track="next_course"
             className="card lift group mt-10 flex items-center gap-4 p-6"
           >
             <span className="min-w-0 flex-1">

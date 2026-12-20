@@ -53,7 +53,7 @@ If the domain ever changes, update `url` in `src/config/site.ts`. Metadata, the 
 
 ### Analytics (optional)
 
-Analytics is off by default. To turn on Google Analytics 4, add `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX` under **Project → Settings → Environment Variables** and redeploy. With the variable unset, no analytics script loads. Use a new GA property for this site; the privacy page (`/privacy`) already describes it.
+Analytics runs through Google Tag Manager (container `GTM-MKK8WG9D`, production builds only). GA4 and the event tags are set up inside the container; see [docs/analytics.md](docs/analytics.md) for the one-time setup and the list of events. To use another container, set `NEXT_PUBLIC_GTM_ID` under **Project → Settings → Environment Variables**; set it to `off` to turn analytics off.
 
 ### After the first deploy
 

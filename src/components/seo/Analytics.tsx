@@ -1,19 +1,35 @@
 import Script from "next/script";
 import { site } from "@/config/site";
+import { AnalyticsEvents } from "./AnalyticsEvents";
 
 /**
- * Google Analytics 4, only when NEXT_PUBLIC_GA_ID is set at build time (e.g. in Vercel's
- * environment variables). With no id, nothing is loaded and no cookies are set.
+ * Google Tag Manager. GA4 itself is configured inside the GTM container (see docs/analytics.md).
+ *
+ * Loads only in production builds so local development does not pollute the reports; in
+ * development, events are still pushed to window.dataLayer and logged to the console.
  */
 export function Analytics() {
-  const id = site.gaId;
-  if (!/^G-[A-Z0-9]+$/.test(id)) return null;
+  const id = site.gtmId;
+  const enabled = process.env.NODE_ENV === "production" && /^GTM-[A-Z0-9]+$/.test(id);
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
-      <Script id="ga-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}',{anonymize_ip:true});`}
-      </Script>
+      {enabled && (
+        <>
+          <Script id="gtm" strategy="afterInteractive">
+            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');`}
+          </Script>
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${id}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        </>
+      )}
+      <AnalyticsEvents />
     </>
   );
 }

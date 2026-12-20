@@ -107,13 +107,13 @@ export default function Home() {
               and let <strong className="font-semibold text-fg">spaced review</strong> bring back what you missed.
             </p>
             <div className="mt-9 flex flex-wrap gap-3 max-sm:[&>a]:basis-full">
-              <Link href={firstCourse} className="btn btn-primary">
+              <Link href={firstCourse} data-track="home_hero_start" className="btn btn-primary">
                 Start learning <ArrowRight size={17} />
               </Link>
-              <Link href="/playground" className="btn btn-ghost">
+              <Link href="/playground" data-track="home_hero_playground" className="btn btn-ghost">
                 <CodeXml size={17} /> Open playground
               </Link>
-              <Link href="/review" className="btn btn-ghost">
+              <Link href="/review" data-track="home_hero_review" className="btn btn-ghost">
                 <Brain size={17} /> Review cards
               </Link>
             </div>
@@ -215,10 +215,10 @@ export default function Home() {
             Open chapter one and run your first line.
           </h2>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={firstCourse} className="btn btn-primary">
+            <Link href={firstCourse} data-track="home_footer_start" className="btn btn-primary">
               Start learning <ArrowRight size={17} />
             </Link>
-            <Link href="/playground" className="btn btn-ghost">
+            <Link href="/playground" data-track="home_footer_playground" className="btn btn-ghost">
               Try the playground
             </Link>
           </div>

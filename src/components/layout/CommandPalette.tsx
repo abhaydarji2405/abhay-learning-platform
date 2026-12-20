@@ -8,6 +8,7 @@ import { BookOpen, Brain, CodeXml, CornerDownLeft, Hash, Moon, Search, Sun, Trop
 import type { SearchRecord } from "@/lib/content/types";
 import type { NavTrack } from "./SiteHeader";
 import { setTheme, useTheme } from "./ThemeToggle";
+import { track } from "@/lib/analytics";
 
 interface Item {
   id: string;
@@ -72,6 +73,7 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
   const loading = !!q.trim() && found.q !== q;
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const openMethod = useRef("button");
 
   const quick: Item[] = useMemo(
     () => [
@@ -83,7 +85,7 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
         id: "th",
         title: `Switch to ${theme === "dark" ? "light" : "dark"} theme`,
         subtitle: "Appearance",
-        action: () => setTheme(theme === "dark" ? "light" : "dark"),
+        action: () => setTheme(theme === "dark" ? "light" : "dark", "palette"),
         icon: theme === "dark" ? Sun : Moon,
       },
     ],
@@ -96,12 +98,14 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
         (e.target as HTMLElement)?.isContentEditable;
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
         e.preventDefault();
+        openMethod.current = e.key === "/" ? "slash" : "shortcut";
         setOpen((v) => !v);
       }
     };
     const onOpen = (e: Event) => {
       const preset = (e as CustomEvent<{ q?: string } | undefined>).detail?.q;
       if (preset) setSeed(preset);
+      openMethod.current = preset ? "deeplink" : "button";
       setOpen(true);
     };
     window.addEventListener("keydown", onKey);
@@ -123,6 +127,7 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
 
   useEffect(() => {
     if (!open) return;
+    track("search_open", { method: openMethod.current });
     setTimeout(() => inputRef.current?.focus(), 10);
     loadIndex().catch(() => {});
   }, [open]);
@@ -153,15 +158,29 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
     };
   }, [q]);
 
+  useEffect(() => {
+    const term = found.q.trim();
+    if (!term) return;
+    const id = setTimeout(() => track("search", { search_term: term.toLowerCase().slice(0, 100), result_count: found.items.length }), 1200);
+    return () => clearTimeout(id);
+  }, [found]);
+
   const items = q.trim() ? results : quick;
 
   const choose = useCallback(
-    (item: Item) => {
+    (item: Item, position: number) => {
+      track("search_select", {
+        search_term: q.trim() ? q.trim().toLowerCase().slice(0, 100) : undefined,
+        content_name: item.title.slice(0, 100),
+        link_url: item.href,
+        position: position + 1,
+        method: q.trim() ? "result" : "quick_link",
+      });
       setOpen(false);
       if (item.action) item.action();
       else if (item.href) router.push(item.href);
     },
-    [router]
+    [router, q]
   );
 
   useEffect(() => {
@@ -198,7 +217,7 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
                 setActive((a) => Math.max(0, a - 1));
               } else if (e.key === "Enter" && items[active]) {
                 e.preventDefault();
-                choose(items[active]);
+                choose(items[active], active);
               }
             }}
           >
@@ -226,7 +245,7 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
                   data-index={i}
                   type="button"
                   onMouseMove={() => setActive(i)}
-                  onClick={() => choose(item)}
+                  onClick={() => choose(item, i)}
                   className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                     i === active ? "bg-surface-2" : ""
                   }`}
