@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { Playground } from "@/components/playground/Playground";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, freeOffer, pageMetadata, personLd } from "@/lib/seo";
+import { absoluteUrl, site } from "@/config/site";
+
+const description =
+  "Write and run JavaScript, TypeScript, React (with Redux Toolkit, React Router, Zustand and TanStack Query), HTML/CSS and SQL on a real PostgreSQL database, right in the browser. Free, no sign-up.";
+
+export const metadata: Metadata = pageMetadata({ title: "Online JavaScript, React & SQL playground", description, path: "/playground" });
+
+const ld = [
+  breadcrumbLd([{ name: "Playground", path: "/playground" }]),
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: `${site.name} Playground`,
+    url: absoluteUrl("/playground"),
+    description,
+    applicationCategory: "DeveloperApplication",
+    applicationSubCategory: "Code editor",
+    operatingSystem: "Any (runs in the browser)",
+    browserRequirements: "Requires JavaScript and a modern browser",
+    isAccessibleForFree: true,
+    offers: freeOffer,
+    author: personLd,
+    featureList: [
+      "Run JavaScript and TypeScript",
+      "Live React preview with Redux Toolkit, React Router, Zustand and TanStack Query",
+      "HTML/CSS preview",
+      "SQL on PostgreSQL in the browser with a sample database",
+      "Console output",
+      "Starter templates",
+    ],
+  },
+];
+
+export default function PlaygroundPage() {
+  return (
+    <>
+      <JsonLd data={ld} />
+      <Playground />
+    </>
+  );
+}

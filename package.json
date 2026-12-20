@@ -1,0 +1,47 @@
+{
+  "name": "learning-platform",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-pglite.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-pglite.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@electric-sql/pglite": "^0.6.3",
+    "@uiw/codemirror-theme-github": "^4.25.14",
+    "@uiw/codemirror-theme-tokyo-night": "^4.25.14",
+    "@uiw/react-codemirror": "^4.25.14",
+    "highlight.js": "^11.13.0",
+    "lucide-react": "^1.94.0",
+    "lz-string": "^1.5.0",
+    "marked": "^18.4.2",
+    "mermaid": "^13.0.0",
+    "minisearch": "^7.2.0",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "sucrase": "^3.35.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

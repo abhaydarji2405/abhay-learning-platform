@@ -1,0 +1,10 @@
+{
+  "title": "JavaScript Foundations",
+  "subtitle": "Variables, types, functions, arrays, objects and modules: everything that every line of JavaScript is built on.",
+  "level": "Beginner → Intermediate",
+  "accent": "#facc15",
+  "glyph": "JS",
+  "accentInk": "#a16207",
+  "order": 1,
+  "volume": "JavaScript 1"
+}

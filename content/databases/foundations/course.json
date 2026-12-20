@@ -1,0 +1,10 @@
+{
+  "title": "Database Foundations",
+  "subtitle": "What a database is, every kind of database, the relational model, and SQL from your first SELECT to joins, grouping and subqueries.",
+  "level": "Beginner → Intermediate",
+  "accent": "#2dd4bf",
+  "glyph": "DB",
+  "accentInk": "#0f766e",
+  "order": 1,
+  "volume": "Databases 1"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "React & Redux",
+  "tagline": "Components, every hook, Redux and frontend architecture.",
+  "description": "Five courses: React foundations, every hook explained, advanced patterns and performance, state management with Redux Toolkit and RTK Query, and frontend architecture with micro-frontends.",
+  "accent": "#61dafb",
+  "accentInk": "#0e7490",
+  "glyph": "⚛",
+  "order": 2,
+  "runtime": "react",
+  "courses": [
+    "foundations",
+    "hooks",
+    "advanced",
+    "redux",
+    "architecture"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "State Management & Redux",
+  "subtitle": "Redux from scratch, the complete data flow, middleware, Redux Toolkit, RTK Query, sagas and the alternatives.",
+  "level": "Intermediate → Expert",
+  "accent": "#a855f7",
+  "glyph": "store",
+  "accentInk": "#7e22ce",
+  "order": 4,
+  "volume": "React 4"
+}

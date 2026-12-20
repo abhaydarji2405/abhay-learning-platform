@@ -1,0 +1,10 @@
+{
+  "title": "Asynchronous & Expert JavaScript",
+  "subtitle": "Event loop, promises, async/await, the DOM, browser APIs, polyfills, design patterns and modern ES2025.",
+  "level": "Advanced → Expert",
+  "accent": "#f472b6",
+  "glyph": "await",
+  "accentInk": "#be185d",
+  "order": 3,
+  "volume": "JavaScript 3"
+}

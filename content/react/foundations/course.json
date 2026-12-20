@@ -1,0 +1,10 @@
+{
+  "title": "React Foundations",
+  "subtitle": "JSX, components, props, state, events, lists, forms, rendering, class lifecycles and routing.",
+  "level": "Beginner → Intermediate",
+  "accent": "#61dafb",
+  "glyph": "JSX",
+  "accentInk": "#0e7490",
+  "order": 1,
+  "volume": "React 1"
+}

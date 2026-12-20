@@ -1,0 +1,10 @@
+{
+  "title": "Advanced React",
+  "subtitle": "Re-renders and performance, patterns, Fiber and concurrency, data fetching, SSR, Server Components, TypeScript and testing.",
+  "level": "Advanced → Expert",
+  "accent": "#34d399",
+  "glyph": "</>",
+  "accentInk": "#047857",
+  "order": 3,
+  "volume": "React 3"
+}

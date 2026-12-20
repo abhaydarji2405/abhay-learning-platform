@@ -1,0 +1,15 @@
+{
+  "title": "JavaScript",
+  "tagline": "From your first variable to the event loop and beyond.",
+  "description": "Three courses that take you from how JavaScript runs, through closures, prototypes and the engine, to promises, the event loop, browser APIs and expert patterns.",
+  "accent": "#facc15",
+  "accentInk": "#a16207",
+  "glyph": "JS",
+  "order": 1,
+  "runtime": "js",
+  "courses": [
+    "foundations",
+    "deep-dive",
+    "async-and-expert"
+  ]
+}

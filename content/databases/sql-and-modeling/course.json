@@ -1,0 +1,10 @@
+{
+  "title": "SQL Mastery & Data Modeling",
+  "subtitle": "CTEs, window functions, views, JSON, functions and triggers, plus ER modeling, normalization and the schema patterns real products use.",
+  "level": "Intermediate → Advanced",
+  "accent": "#a78bfa",
+  "glyph": "JOIN",
+  "accentInk": "#6d28d9",
+  "order": 2,
+  "volume": "Databases 2"
+}

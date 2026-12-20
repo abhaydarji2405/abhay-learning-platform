@@ -1,0 +1,10 @@
+{
+  "title": "JavaScript Deep Dive",
+  "subtitle": "Execution context, closures, this, prototypes, classes, iterators, Proxy, functional programming and memory.",
+  "level": "Intermediate → Advanced",
+  "accent": "#fb923c",
+  "glyph": "{ }",
+  "accentInk": "#c2410c",
+  "order": 2,
+  "volume": "JavaScript 2"
+}

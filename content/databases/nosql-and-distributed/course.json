@@ -1,0 +1,10 @@
+{
+  "title": "NoSQL, Distributed Data & Architecture",
+  "subtitle": "MongoDB, Redis, DynamoDB and Cassandra, graph, search, vector and analytics databases, replication, sharding, CAP and system design.",
+  "level": "Advanced → Expert",
+  "accent": "#f472b6",
+  "glyph": "NoSQL",
+  "accentInk": "#be185d",
+  "order": 5,
+  "volume": "Databases 5"
+}

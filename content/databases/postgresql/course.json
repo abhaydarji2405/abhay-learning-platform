@@ -1,0 +1,10 @@
+{
+  "title": "PostgreSQL in Depth",
+  "subtitle": "Architecture, indexes, the query planner, MVCC and locking, vacuum, full-text search, security, partitioning, tuning, backups and replication.",
+  "level": "Advanced → Expert",
+  "accent": "#60a5fa",
+  "glyph": "PG",
+  "accentInk": "#1d4ed8",
+  "order": 3,
+  "volume": "Databases 3"
+}

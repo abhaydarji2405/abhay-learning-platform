@@ -1,0 +1,10 @@
+{
+  "title": "Frontend Architecture & Micro-Frontends",
+  "subtitle": "Codebase structure, design systems, rendering strategies, Module Federation, performance, security and system design.",
+  "level": "Advanced → Expert",
+  "accent": "#f87171",
+  "glyph": "MFE",
+  "accentInk": "#b91c1c",
+  "order": 5,
+  "volume": "React 5"
+}

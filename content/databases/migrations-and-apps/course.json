@@ -1,0 +1,10 @@
+{
+  "title": "Migrations & Databases in Applications",
+  "subtitle": "Schema migrations end to end, zero-downtime changes, migration tools, Node.js drivers and ORMs, SQL injection, testing and API data patterns.",
+  "level": "Intermediate → Expert",
+  "accent": "#fbbf24",
+  "glyph": "ALTER",
+  "accentInk": "#b45309",
+  "order": 4,
+  "volume": "Databases 4"
+}

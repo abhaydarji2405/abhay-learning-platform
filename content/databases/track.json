@@ -1,0 +1,17 @@
+{
+  "title": "Databases",
+  "tagline": "From your first table to PostgreSQL internals, migrations and distributed data.",
+  "description": "Five courses: database foundations and SQL, advanced SQL and data modeling, PostgreSQL in depth, schema migrations and databases in applications, and NoSQL and distributed data. Every SQL example runs on a real PostgreSQL in your browser.",
+  "accent": "#2dd4bf",
+  "accentInk": "#0f766e",
+  "glyph": "SQL",
+  "order": 3,
+  "runtime": "sql",
+  "courses": [
+    "foundations",
+    "sql-and-modeling",
+    "postgresql",
+    "migrations-and-apps",
+    "nosql-and-distributed"
+  ]
+}

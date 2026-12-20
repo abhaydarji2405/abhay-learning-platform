@@ -1,2 +1,189 @@
-# abhay-learning-platform
-Learning Platform
+# Learning Lab
+
+A course website for learning step by step: plain-words lessons, code you can run beside every example, practice questions, and flashcards that bring back what you missed.
+
+Live at **https://learning.abhaydarji.com**.
+
+## What's inside
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Courses | `/javascript`, `/react`, `/databases` | Tracks → courses → chapters, built from the markdown in `content/` |
+| Lessons | `/[track]/[course]/[chapter]` | Every code block has **Run**, **Edit**, **Copy** and **Open in playground**. Questions hide their answers; challenges hide their solutions |
+| Playground | `/playground` | JavaScript, TypeScript, React (JSX/TSX), HTML/CSS/JS and SQL (PostgreSQL with the sample shop database). Has Redux Toolkit, RTK Query, react-redux, React Router, Zustand and TanStack Query built in. Share links, autosave |
+| Review | `/review` | Spaced-repetition flashcards made from every chapter's questions |
+| Progress | `/progress` | Chapters done, streak, mastered cards, backup and restore |
+| Search | `⌘K` or `/` anywhere | Searches every chapter and section |
+
+Progress is kept in the browser's `localStorage`. There are no accounts and no database. To move progress to another device, use **Progress → Download backup**.
+
+## Run it locally
+
+Needs Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Other commands:
+
+```bash
+npm run build      # production build (prerenders every chapter)
+npm run start      # serve the production build
+npm run lint
+```
+
+## Deploy on Vercel with learning.abhaydarji.com
+
+1. Push this folder to a GitHub repository.
+2. In Vercel, choose **Add New → Project**, import the repository, and keep the defaults. Vercel detects Next.js. No environment variables are required (see *Analytics* below for the one optional variable).
+3. After the first deploy, open **Project → Settings → Domains** and add `learning.abhaydarji.com`.
+4. At your DNS provider for `abhaydarji.com`, add the record Vercel shows. It is usually:
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | CNAME | `learning` | `cname.vercel-dns.com` |
+
+   Vercel issues the HTTPS certificate on its own once DNS resolves.
+
+Every push to the main branch redeploys. Pull requests get preview URLs.
+
+If the domain ever changes, update `url` in `src/config/site.ts`. Metadata, the sitemap and `robots.txt` use it.
+
+### Analytics (optional)
+
+Analytics is off by default. To turn on Google Analytics 4, add `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX` under **Project → Settings → Environment Variables** and redeploy. With the variable unset, no analytics script loads. Use a new GA property for this site; the privacy page (`/privacy`) already describes it.
+
+### After the first deploy
+
+- In [Google Search Console](https://search.google.com/search-console), add `learning.abhaydarji.com` (or the whole `abhaydarji.com` domain) and submit `https://learning.abhaydarji.com/sitemap.xml`.
+- Paste a chapter URL into the [Rich Results Test](https://search.google.com/test/rich-results) and a social card validator to check the structured data and share image.
+
+## Branding and SEO
+
+The site follows the same family branding as the other tools on abhaydarji.com (for example JSONWorks): a lime bracket mark, the product name, then the "AD · by Abhay Darji" link back to the main site.
+
+| What | Where |
+| --- | --- |
+| Product mark (bracket frame with a flask) and the AD monogram | `src/components/layout/Brand.tsx` |
+| Favicon and app icons (192, 512, maskable 512, Apple 180) | `public/brand/` |
+| Site name, description, keywords, author and URL | `src/config/site.ts` |
+| Default metadata: title template, robots, icons, Twitter labels | `src/app/layout.tsx` |
+| Per-page title, description, canonical URL and Open Graph | `pageMetadata()` in `src/lib/seo.ts` |
+| Share images (1200×630, prerendered at build time) | `opengraph-image.tsx` in each route, drawn by `src/lib/og.tsx` |
+| Structured data (schema.org JSON-LD) | `src/lib/seo.ts`, rendered by `src/components/seo/JsonLd.tsx` |
+| Web app manifest, sitemap, robots.txt | `src/app/manifest.ts`, `sitemap.ts`, `robots.ts` |
+
+Structured data per page:
+
+- **Every page:** `WebSite` with a site search action (`/?q=term` opens the search palette with that term), the `Organization` and the author `Person`.
+- **Track:** `BreadcrumbList` and an `ItemList` of its courses.
+- **Course:** `BreadcrumbList` and `Course`, marked free, with workload and chapter list.
+- **Chapter:** `BreadcrumbList`, `TechArticle`/`LearningResource` with the last-edited date, and a `Quiz` built from its practice questions.
+- **Playground:** `SoftwareApplication`.
+
+Chapter descriptions are written from each chapter's `:::goals` list, so good goals give good search snippets. `/progress` is marked `noindex` because it only shows data from the visitor's own browser.
+
+The share images use [Departure Mono](https://departuremono.com/) (SIL Open Font License); the font and its licence are in `src/assets/fonts/`.
+
+## How code runs
+
+Code runs only in the visitor's browser. Nothing is sent to a server.
+
+- **Plain JavaScript and TypeScript** run in a Web Worker. TypeScript is compiled in the browser with Sucrase. A watchdog stops code that never gives control back, such as an infinite loop, after 3 seconds.
+- **React, DOM and HTML** run in a sandboxed `<iframe>` with no access to the site.
+- **Packages** (`react`, `@reduxjs/toolkit`, `react-router`, `zustand`, `@tanstack/react-query` …) load from the esm.sh CDN through an import map. To add a package or change a version, edit `VERSIONS` in `src/lib/runner/importmap.ts`.
+- **SQL** (` ```sql ` blocks and the playground's SQL mode) runs on a real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)) inside a module worker. Each run gets a fresh copy of the sample "shop" database (`public/downloads/shop.sql`, also the public download for readers), or an empty database when the script starts with `-- db: empty`. Statements run one by one like psql, so an error does not stop the rest. The first run downloads about 5 MB; later runs take a fraction of a second. A watchdog stops a query that runs for more than 15 seconds.
+
+The runner helper scripts live in `public/runner/`. The PGlite files are copied from `node_modules` into `public/runner/pglite/` by `scripts/copy-pglite.mjs`, which runs automatically before `npm run dev` and `npm run build` (that folder is git-ignored). `public/runner/sql-engine.js` and `public/downloads/shop.sql` are shared with the Database Mastery books (`~/Documents/Abhay/Database-Learning-Guides/build`); keep both copies the same.
+
+Code fences that are shown but never run: anything not JavaScript/TypeScript/HTML/SQL, JavaScript that imports a database driver, ORM or server library (`pg`, `@prisma/client`, `mongodb`, `ioredis` …), and any block written as ` ```js norun `.
+
+## Add a new subject
+
+Everything comes from the `content/` folder, so a new subject is just new files. No code changes are needed.
+
+The **Databases** track (`content/databases/`) is copied from the Database Mastery books: edit the chapters in `~/Documents/Abhay/Database-Learning-Guides/content/`, check them with `node qa.mjs` there, then run `node sync-site.mjs` in its `build/` folder.
+
+```
+content/
+  typescript/                 ← track slug (the URL is /typescript)
+    track.json
+    basics/                   ← course slug (/typescript/basics)
+      course.json
+      01-why-typescript.md    ← chapter (/typescript/basics/why-typescript)
+      02-types.md
+```
+
+`track.json`:
+
+```json
+{
+  "title": "TypeScript",
+  "tagline": "Types that catch mistakes before you run.",
+  "description": "One or two sentences shown on the home page and the track page.",
+  "accent": "#3178c6",
+  "accentInk": "#1e4f8a",
+  "glyph": "TS",
+  "order": 4,
+  "runtime": "js",
+  "courses": ["basics"]
+}
+```
+
+- `courses` sets the course order. Leave it out to include every course folder.
+- `accent` colours the track in dark mode and `accentInk` in light mode.
+- `glyph` is a 1–3 character badge.
+
+`course.json`:
+
+```json
+{
+  "title": "TypeScript Basics",
+  "subtitle": "What the course covers, in one line.",
+  "level": "Beginner → Intermediate",
+  "accent": "#3178c6",
+  "accentInk": "#1e4f8a",
+  "glyph": "TS",
+  "order": 1,
+  "volume": "TypeScript 1"
+}
+```
+
+**Chapters** are markdown files named `NN-slug.md`. The number sets the order and is dropped from the URL. Write them in the same format as the existing chapters:
+
+- One `# Title` at the top. Each `## Section` becomes a numbered entry in "On this page".
+- Callout boxes:
+
+  ```
+  :::box goals
+  - Goal one
+  :::
+  ```
+
+  The box types are `goals`, `eli10`, `concept`, `tip`, `warning`, `note`, `question`, `exercise` and `remember`. The first `goals` box becomes the "What you'll learn" card.
+- Fenced code blocks tagged `js`, `ts`, `jsx`, `tsx` or `html` get a **Run** button when the code can run in a browser (Node-only code stays read-only). React code gets a live preview.
+- ` ```mermaid ` blocks render as diagrams.
+- Practice questions and challenges follow the pattern in the existing chapters: a `## Practice` section, `**Answer:**` inside question boxes, and `**Solution**` inside exercise boxes. Review cards are built from these questions.
+
+Run `npm run build` to check that everything parses.
+
+## Project layout
+
+```
+content/                     lesson markdown (the source of truth)
+public/brand/                favicon and app icons
+public/runner/               worker, iframe bridge and console formatting for the code runner
+src/app/                     routes (home, track, course, chapter, playground, review, progress, privacy),
+                             share images, manifest, sitemap, robots
+src/assets/fonts/            Departure Mono for share images (OFL)
+src/components/lesson/       code blocks, callouts, questions, sidebar, table of contents
+src/components/playground/   editor, playground, starter templates, console and preview
+src/lib/content/             markdown → blocks parser and content loader (build time)
+src/lib/runner/              compile, import map, sandbox documents, runner hook
+src/lib/progress/            localStorage progress store and flashcard scheduling
+src/lib/seo.ts, src/lib/og.tsx  page metadata, structured data, share-image renderer
+```
+
+Built with Next.js 16, React 19, Tailwind CSS 4, CodeMirror 6, Motion, MiniSearch, Mermaid and Sucrase.

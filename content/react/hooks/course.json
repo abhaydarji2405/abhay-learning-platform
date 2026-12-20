@@ -1,0 +1,10 @@
+{
+  "title": "Every React Hook, Explained",
+  "subtitle": "Every built-in hook from useState to useEffectEvent, React 19 actions, and how to build your own hooks.",
+  "level": "Intermediate → Expert",
+  "accent": "#818cf8",
+  "glyph": "use",
+  "accentInk": "#4338ca",
+  "order": 2,
+  "volume": "React 2"
+}
