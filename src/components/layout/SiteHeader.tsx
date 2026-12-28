@@ -31,6 +31,7 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [visit, setVisit] = useState(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -39,11 +40,17 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // after choosing a link: a new key removes the menu at once, so no half-closed copy lingers over the next page
+  const leaveMenu = () => {
+    setMenu(false);
+    setVisit((v) => v + 1);
+  };
+
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
-    // close menus after navigating
+    // close the menu after navigating in another way, such as the back button
     setLastPath(pathname);
-    setMenu(false);
+    if (menu) leaveMenu();
   }
 
   const links = [
@@ -109,7 +116,7 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
         </div>
       </div>
 
-      <AnimatePresence>
+      <AnimatePresence key={visit}>
         {menu && (
           <motion.nav
             initial={{ height: 0, opacity: 0 }}
@@ -120,10 +127,10 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
             aria-label="Mobile"
           >
             <div className="max-h-[calc(100dvh-68px)] space-y-5 overflow-y-auto overscroll-contain px-5 py-5">
-              <CourseLines tracks={tracks} pathname={pathname} onNavigate={() => setMenu(false)} />
+              <CourseLines tracks={tracks} pathname={pathname} onNavigate={leaveMenu} />
               <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                 {links.map((l) => (
-                  <Link key={l.href} href={l.href} className="btn btn-ghost btn-sm">
+                  <Link key={l.href} href={l.href} onClick={leaveMenu} className="btn btn-ghost btn-sm">
                     {l.label}
                   </Link>
                 ))}
@@ -131,7 +138,7 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
                   Built by {site.author.name} <ArrowUpRight size={14} />
                 </a>
               </div>
-              <Link href={firstChapter} data-track="mobile_menu_start" className="btn btn-primary w-full">
+              <Link href={firstChapter} onClick={leaveMenu} data-track="mobile_menu_start" className="btn btn-primary w-full">
                 Start learning <ArrowRight size={16} />
               </Link>
             </div>

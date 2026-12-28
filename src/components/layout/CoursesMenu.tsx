@@ -29,6 +29,7 @@ function Glyph({ track, size = "size-9" }: { track: NavTrack; size?: string }) {
 export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname: string }) {
   const current = tracks.find((t) => isOn(t, pathname));
   const [open, setOpen] = useState(false);
+  const [visit, setVisit] = useState(0);
   const [slug, setSlug] = useState(current?.slug ?? tracks[0]?.slug);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -68,6 +69,13 @@ export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname
     if (!open) openedAt.current = Date.now();
     setOpen(true);
   };
+  // after choosing a link: a new key removes the board at once, so no half-faded copy lingers over the next page
+  const leave = () => {
+    window.clearTimeout(closing.current);
+    window.clearTimeout(switching.current);
+    setOpen(false);
+    setVisit((v) => v + 1);
+  };
   // a short wait, so crossing other lines on the way to the stops does not switch the board
   const preview = (next: string) => {
     window.clearTimeout(switching.current);
@@ -102,7 +110,7 @@ export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname
         {current && <ActiveBar />}
       </button>
 
-      <AnimatePresence>
+      <AnimatePresence key={visit}>
         {open && track && (
           <motion.div
             id="course-board"
@@ -118,7 +126,7 @@ export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname
                   <li key={t.slug}>
                     <Link
                       href={t.href}
-                      onClick={() => setOpen(false)}
+                      onClick={leave}
                       onPointerEnter={() => preview(t.slug)}
                       onPointerLeave={() => window.clearTimeout(switching.current)}
                       onFocus={() => setSlug(t.slug)}
@@ -148,7 +156,7 @@ export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname
                 <ol className="board-sign relative my-auto flex py-8" style={{ "--count": track.courses.length } as React.CSSProperties}>
                   {track.courses.map((c, i) => (
                     <li key={c.href} className="min-w-0 flex-1" style={{ "--n": i } as React.CSSProperties}>
-                      <Link href={c.href} onClick={() => setOpen(false)} className="group relative flex h-full flex-col items-center rounded-xl px-1.5 pb-2 text-center">
+                      <Link href={c.href} onClick={leave} className="group relative flex h-full flex-col items-center rounded-xl px-1.5 pb-2 text-center">
                         <span className="metro-dot">{i + 1}</span>
                         <span className="mt-3 font-display text-[0.9rem] font-semibold leading-[1.25] tracking-tight text-fg group-hover:underline group-hover:underline-offset-4">
                           {c.title}
@@ -163,10 +171,10 @@ export function CourseBoard({ tracks, pathname }: { tracks: NavTrack[]; pathname
                 </ol>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Link href={track.href} onClick={() => setOpen(false)} data-track="menu_open_track" className="btn btn-primary btn-sm">
+                  <Link href={track.href} onClick={leave} data-track="menu_open_track" className="btn btn-primary btn-sm">
                     Open {track.title} <ArrowRight size={14} />
                   </Link>
-                  <Link href="/#paths" onClick={() => setOpen(false)} data-track="menu_subject_map" className="btn btn-ghost btn-sm">
+                  <Link href="/#paths" onClick={leave} data-track="menu_subject_map" className="btn btn-ghost btn-sm">
                     <MapIcon size={14} /> See the map
                   </Link>
                 </div>

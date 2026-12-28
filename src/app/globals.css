@@ -1475,6 +1475,13 @@ a[data-on] > .metro-dot {
   animation: none;
   z-index: 50;
 }
+/* show only the live header: the picture of the old one may still have an open menu in it */
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
 @keyframes vt-fade-out {
   to {
     opacity: 0;
