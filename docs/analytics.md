@@ -79,7 +79,7 @@ Each event carries these parameters, taken from the URL:
 | `web_vitals` | Core Web Vitals are measured | `metric_name` (`LCP`/`INP`/`CLS`/`FCP`/`TTFB`), `metric_value` (ms; CLS × 1000), `metric_rating` |
 
 Tracked CTAs (`data-track`): `home_hero_start`, `home_hero_playground`, `home_hero_review`, `home_footer_start`,
-`home_footer_playground`, `header_start`, `mobile_menu_start`, `track_card_start`, `track_card_continue`,
+`home_footer_playground`, `header_start`, `mobile_menu_start`, `menu_open_track`, `menu_subject_map`, `track_card_start`, `track_card_continue`,
 `course_card_start`, `course_card_continue`, `new_visitor_begin`, `resume_last_chapter`, `next_course`, `lesson_prev`,
 `lesson_next`, `404_home`, `404_playground`. To track another link or button, add `data-track="name"` to it. No other
 code change is needed.

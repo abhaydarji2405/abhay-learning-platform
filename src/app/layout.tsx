@@ -73,9 +73,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     slug: t.slug,
     title: t.title,
     href: t.href,
+    tagline: t.tagline,
     accent: t.accent,
+    accentInk: t.accentInk,
     glyph: t.glyph,
-    courses: t.courseList.map((c) => ({ title: c.title, href: c.href, volume: c.volume })),
+    courses: t.courseList.map((c) => ({ title: c.title, href: c.href, volume: c.volume, level: c.level, chapters: c.chapters.length })),
   }));
   return (
     <html

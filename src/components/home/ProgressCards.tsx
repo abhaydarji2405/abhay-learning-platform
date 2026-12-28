@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import { ArrowRight, Brain, Check, CircleHelp, Clock, Flame, Play, Sparkles, Trophy } from "lucide-react";
 import { streak, useHydrated, useNow, useProgress } from "@/lib/progress/store";
 import { ProgressBar, ProgressRing } from "@/components/ui/ProgressRing";
-import { TrackGlyph } from "@/components/ui/TrackGlyph";
 
 export interface ChapterLite {
   key: string;
@@ -44,69 +43,6 @@ export interface TrackLite {
 
 function firstOpen(chapters: ChapterLite[], completed: Record<string, number>) {
   return chapters.find((c) => !completed[c.key]) ?? chapters[0];
-}
-
-export function TrackCard({ track, index }: { track: TrackLite; index: number }) {
-  const state = useProgress();
-  const hydrated = useHydrated();
-  const all = track.courses.flatMap((c) => c.chapters);
-  const done = all.filter((c) => state.completed[c.key]).length;
-  const pct = all.length ? done / all.length : 0;
-  const nextCh = firstOpen(all, state.completed);
-  const hours = Math.round(all.reduce((n, c) => n + c.minutes, 0) / 60);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      style={{ ["--accent" as string]: track.accent, ["--accent-ink" as string]: track.accentInk }}
-      className="card lift group relative flex flex-col overflow-hidden p-7 sm:p-8"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 size-60 rounded-full opacity-[.14] blur-3xl transition-opacity duration-500 group-hover:opacity-30"
-        style={{ background: track.accent }}
-      />
-      <div className="relative flex items-start justify-between gap-4">
-        <span
-          className="grid size-14 place-items-center rounded-2xl border border-line font-display text-xl font-bold transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105"
-          style={{ background: `color-mix(in srgb, ${track.accent} 16%, transparent)`, color: track.accent }}
-        >
-          <TrackGlyph glyph={track.glyph} size={26} />
-        </span>
-        <ProgressRing value={hydrated ? pct : 0} size={58}>
-          <span className="text-xs font-bold tabular-nums text-fg">{hydrated ? Math.round(pct * 100) : 0}%</span>
-        </ProgressRing>
-      </div>
-      <h3 className="relative mt-6 text-[1.7rem] font-semibold text-fg">{track.title}</h3>
-      <p className="relative mt-2 text-[15px] leading-relaxed text-muted">{track.description}</p>
-      <div className="relative mt-5 flex flex-wrap gap-2">
-        {track.courses.map((c) => (
-          <Link
-            key={c.slug}
-            href={c.href}
-            className="chip hover:border-brand-line hover:text-fg"
-          >
-            {c.title}
-          </Link>
-        ))}
-      </div>
-      <div className="relative mt-auto flex flex-wrap items-center gap-3 pt-7">
-        <Link href={done ? nextCh.href : track.href} data-track={done ? "track_card_continue" : "track_card_start"} className="btn btn-primary">
-          {done ? <Play size={15} /> : <Sparkles size={15} />}
-          {done ? "Continue" : "Start learning"}
-        </Link>
-        <Link href={track.href} className="btn btn-ghost">
-          View path <ArrowRight size={15} />
-        </Link>
-        <span className="ml-auto font-mono text-[0.7rem] text-mute-2">
-          {track.courses.length} courses · {all.length} chapters · ~{hours}h
-        </span>
-      </div>
-    </motion.div>
-  );
 }
 
 export function ContinueCard() {

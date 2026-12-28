@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Brain, CodeXml } from "lucide-react";
 import { getStats, getTracks } from "@/lib/content/loader";
 import { trackLite } from "@/lib/content/lite";
-import { ContinueCard, TrackCard } from "@/components/home/ProgressCards";
+import { ContinueCard } from "@/components/home/ProgressCards";
+import { SubjectMap } from "@/components/home/SubjectMap";
 import { CountUp, HeroDemo } from "@/components/home/HeroDemo";
 import { Mesh } from "@/components/home/Mesh";
 import { TypedRole } from "@/components/home/TypedRole";
@@ -194,8 +195,8 @@ export default function Home() {
       </section>
 
       {/* ---------- tracks ---------- */}
-      <section id="paths" className="mx-auto mt-24 scroll-mt-24 max-w-[1200px] px-6 sm:px-8">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+      <section id="paths" className="mx-auto mt-24 max-w-[1200px] px-4 sm:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 max-sm:px-2">
           <div className="flex flex-col gap-4">
             <span className="eyebrow">Choose your path</span>
             <h2 className="text-[clamp(2rem,4.6vw,3.3rem)] font-semibold leading-[1.05] text-fg">
@@ -204,17 +205,11 @@ export default function Home() {
               to master?
             </h2>
           </div>
-          <p className="lede max-w-md">Each track is a sequence of courses. Follow it in order, or jump straight to the topic you need.</p>
+          <p className="lede max-w-md">
+            Every subject is a line and every course is a stop. Ride one from beginner to expert, or change where two lines meet.
+          </p>
         </div>
-        <div className="grid gap-6 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
-          {tracks.map((t, i) => (
-            <TrackCard key={t.slug} track={t} index={i} />
-          ))}
-        </div>
-        <div className="mt-6 flex items-center gap-4 rounded-[20px] border border-dashed border-line-strong px-6 py-5 text-sm text-muted">
-          <span className="chip chip-accent">Soon</span>
-          <p>More subjects are on the way. Each new track is just a folder of chapters, so this library can grow to anything.</p>
-        </div>
+        <SubjectMap tracks={tracks} />
       </section>
 
       {/* ---------- how it works (ledger) ---------- */}

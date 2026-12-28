@@ -23,6 +23,8 @@ There is no test suite. Before calling a change finished, run lint, `tsc` and bu
 | `src/lib/content/` | Markdown → blocks parser (`markdown.ts`), loader (`loader.ts`), types |
 | `src/app/[track]/[course]/[chapter]/` | Track, course and chapter pages with their share images |
 | `src/components/lesson/` | Code blocks, callouts, questions, sidebar |
+| `src/components/home/SubjectMap.tsx`, `metro.ts` | Home page subject map: each track is a line, each course a stop |
+| `src/components/layout/CoursesMenu.tsx` | Courses menu: departure board on desktop, unfolding list on phones |
 | `src/components/playground/` | Editor, playground, templates (`templates.ts`, `templates.typescript.ts`, `templates.python.ts`), type results |
 | `src/lib/runner/` | Compiling and running code; `typescript.ts` is the client of the type checker, `python.ts` of the Python worker |
 | `public/runner/` | Plain browser scripts: workers, console bridge, SQL engine, Python engine, type checker |
@@ -59,7 +61,7 @@ Writing style: plain words and short sentences. Each chapter opens with a `:::bo
 - `src/lib/domainMove.ts` carries readers and their progress from the old address `learning.abhaydarji.com` to the new one. It runs in `<head>` as text, so it must not use imports. Do not change the `localStorage` keys without it.
 - Lesson pages must stay light: load the editor, compiler, PGlite, Pyodide and Mermaid only when they are needed.
 - Metadata goes through `pageMetadata()`. A new public route needs a canonical path, an `opengraph-image.tsx` and an entry in `src/app/sitemap.ts`.
-- Adding or renaming a track also touches hand-written lists: `src/config/site.ts`, `src/app/page.tsx` (topics, typed phrases), `src/components/home/HeroDemo.tsx`, `src/app/opengraph-image.tsx`, `src/app/review/page.tsx`. The header, footer, home cards and sitemap read `content/`.
+- Adding or renaming a track also touches hand-written lists: `src/config/site.ts`, `src/app/page.tsx` (topics, typed phrases), `src/components/home/metro.ts` (its line on the subject map), `src/components/home/HeroDemo.tsx`, `src/app/opengraph-image.tsx`, `src/app/review/page.tsx`. The header, footer, home cards and sitemap read `content/`.
 - A new analytics event goes in `EVENTS` (`src/lib/analytics.ts`), the table in `docs/analytics.md` and the trigger in `docs/gtm-container.json`.
 - Colours come from the CSS variables in `src/app/globals.css`; check light and dark. `accent` is for dark mode and `accentInk` for text in light mode.
 - Do not rename chapter files without a reason: the file name is the URL and the key of the reader's saved progress.
