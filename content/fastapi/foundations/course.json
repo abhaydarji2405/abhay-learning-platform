@@ -1,0 +1,16 @@
+{
+  "title": "FastAPI Foundations",
+  "subtitle": "HTTP, your first API, parameters, Pydantic models, responses, errors, dependencies, files, middleware and project structure.",
+  "level": "Beginner → Intermediate",
+  "accent": "#34d399",
+  "glyph": "API",
+  "accentInk": "#047857",
+  "order": 1,
+  "volume": "FastAPI 1",
+  "keywords": [
+    "FastAPI for beginners",
+    "Pydantic tutorial",
+    "FastAPI dependencies",
+    "FastAPI response model"
+  ]
+}

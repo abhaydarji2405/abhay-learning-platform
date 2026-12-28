@@ -45,3 +45,4 @@ next-env.d.ts
 
 # TypeScript compiler for the browser, copied from node_modules by scripts/copy-typescript.mjs
 /public/runner/typescript/
+/public/runner/pyodide/

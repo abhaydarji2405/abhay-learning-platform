@@ -78,8 +78,9 @@ export function CommandPalette({ tracks }: { tracks: NavTrack[] }) {
   const quick: Item[] = useMemo(
     () => [
       ...tracks.map((t) => ({ id: t.href, title: t.title, subtitle: "Course track", href: t.href, icon: BookOpen })),
-      { id: "pg", title: "Open the playground", subtitle: "Write and run JavaScript, TypeScript, React, HTML or SQL", href: "/playground", icon: CodeXml },
+      { id: "pg", title: "Open the playground", subtitle: "Write and run JavaScript, TypeScript, Python, React, HTML or SQL", href: "/playground", icon: CodeXml },
       { id: "pg-ts", title: "Open the TypeScript playground", subtitle: "Live type errors, types on hover, JavaScript output", href: "/playground/typescript", icon: CodeXml },
+      { id: "pg-py", title: "Open the Python playground", subtitle: "Real Python in your browser, nothing to install", href: "/playground/python", icon: CodeXml },
       { id: "rv", title: "Review flashcards", subtitle: "Practice questions due today", href: "/review", icon: Brain },
       { id: "pr", title: "My progress", subtitle: "Completed lessons, streak and backups", href: "/progress", icon: Trophy },
       {

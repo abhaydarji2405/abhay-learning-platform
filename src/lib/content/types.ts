@@ -1,4 +1,4 @@
-export type RuntimeKind = "js" | "react" | "web" | "sql";
+export type RuntimeKind = "js" | "react" | "web" | "sql" | "python";
 
 export type BoxType =
   | "goals"

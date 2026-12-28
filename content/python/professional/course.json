@@ -1,0 +1,17 @@
+{
+  "title": "Professional Python",
+  "subtitle": "Project structure, packaging with uv, pytest, logging, HTTP, databases, command-line tools, security, performance and full projects.",
+  "level": "Intermediate → Expert",
+  "accent": "#38bdf8",
+  "glyph": "PY",
+  "accentInk": "#0369a1",
+  "order": 4,
+  "volume": "Python 4",
+  "keywords": [
+    "pytest tutorial",
+    "Python packaging",
+    "uv Python",
+    "Python logging",
+    "Python performance"
+  ]
+}

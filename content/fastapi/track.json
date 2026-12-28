@@ -1,0 +1,24 @@
+{
+  "title": "FastAPI",
+  "tagline": "From your first endpoint to databases, security and production.",
+  "description": "Three courses: FastAPI foundations, databases and complete APIs (PostgreSQL, MySQL, SQLite, MongoDB, Redis), and production: servers, connections, Docker, deployment, monitoring and scaling, with diagrams.",
+  "accent": "#34d399",
+  "accentInk": "#047857",
+  "glyph": "API",
+  "order": 5,
+  "runtime": "python",
+  "keywords": [
+    "FastAPI tutorial",
+    "learn FastAPI",
+    "FastAPI course",
+    "FastAPI PostgreSQL",
+    "FastAPI deployment",
+    "FastAPI SQLAlchemy",
+    "FastAPI JWT"
+  ],
+  "courses": [
+    "foundations",
+    "databases-and-apis",
+    "production"
+  ]
+}

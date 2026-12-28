@@ -1,0 +1,24 @@
+{
+  "title": "API & Database Standards",
+  "tagline": "How good APIs and databases are designed, with famous apps as examples.",
+  "description": "Three courses: API standards (methods, status codes, pagination, errors, versioning, security), database standards (naming, keys, schema design, connections, migrations), and sample database designs in the style of Netflix, Facebook, Uber, Amazon and more, with diagrams.",
+  "accent": "#f472b6",
+  "accentInk": "#be185d",
+  "glyph": "{ }",
+  "order": 6,
+  "runtime": "sql",
+  "keywords": [
+    "REST API best practices",
+    "HTTP status codes",
+    "API pagination",
+    "database design standards",
+    "Netflix database design",
+    "Facebook database schema",
+    "system design database"
+  ],
+  "courses": [
+    "api-standards",
+    "database-standards",
+    "sample-databases"
+  ]
+}

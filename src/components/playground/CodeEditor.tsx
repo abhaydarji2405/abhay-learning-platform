@@ -5,12 +5,14 @@ import CodeMirror, { EditorView, keymap, Prec } from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
+import { python } from "@codemirror/lang-python";
+import { indentUnit } from "@codemirror/language";
 import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
 import type { TsCheckResult } from "@/lib/runner/typescript";
 import { typeScriptExtensions } from "./tsExtensions";
 
-export type EditorLang = "js" | "ts" | "jsx" | "tsx" | "html" | "css" | "sql";
+export type EditorLang = "js" | "ts" | "jsx" | "tsx" | "html" | "css" | "sql" | "python";
 
 /** Sample "shop" database tables, for SQL autocomplete (see public/runner/datasets/shop.sql). */
 const SHOP_SCHEMA = {
@@ -69,6 +71,8 @@ export default function CodeEditor({
     const language =
       lang === "sql"
         ? sql({ dialect: PostgreSQL, schema: SHOP_SCHEMA, upperCaseKeywords: true })
+        : lang === "python"
+        ? [python(), indentUnit.of("    ")]
         : lang === "html"
         ? html()
         : lang === "css"
@@ -114,7 +118,7 @@ export default function CodeEditor({
         bracketMatching: true,
         closeBrackets: true,
         indentOnInput: true,
-        tabSize: 2,
+        tabSize: lang === "python" ? 4 : 2,
       }}
     />
   );

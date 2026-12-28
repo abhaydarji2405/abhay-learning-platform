@@ -1,7 +1,7 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 import type { RuntimeKind } from "@/lib/content/types";
 
-export type PlaygroundMode = "javascript" | "typescript" | "react" | "web" | "sql";
+export type PlaygroundMode = "javascript" | "typescript" | "react" | "web" | "sql" | "python";
 
 export interface PlaygroundState {
   mode: PlaygroundMode;
@@ -29,8 +29,9 @@ export function decodeState(hash: string): PlaygroundState | null {
   }
 }
 
-/** TypeScript has its own page (same playground, own title and description for search engines). */
-export const playgroundPath = (mode: PlaygroundMode) => (mode === "typescript" ? "/playground/typescript" : "/playground");
+/** TypeScript and Python have their own pages (same playground, own title and description for search engines). */
+export const playgroundPath = (mode: PlaygroundMode) =>
+  mode === "typescript" || mode === "python" ? `/playground/${mode}` : "/playground";
 
 export function playgroundHref(s: PlaygroundState) {
   return `${playgroundPath(s.mode)}#code=${encodeState(s)}`;
@@ -39,6 +40,7 @@ export function playgroundHref(s: PlaygroundState) {
 export function modeFor(runtime: RuntimeKind, lang: string): PlaygroundState {
   const l = lang.toLowerCase();
   if (runtime === "sql") return { mode: "sql", code: "" };
+  if (runtime === "python") return { mode: "python", code: "" };
   if (runtime === "react") return { mode: "react", ts: l === "tsx" || l === "ts", code: "" };
   if (runtime === "web") {
     if (l === "html") return { mode: "web", code: "", html: "" };

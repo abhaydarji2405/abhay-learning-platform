@@ -1,0 +1,24 @@
+{
+  "title": "Node.js",
+  "tagline": "From your first script to APIs, databases and production servers.",
+  "description": "Three courses: Node.js foundations (event loop, modules, streams, HTTP), building real APIs with Express, Fastify, databases, authentication and tests, and Node.js in production: processes, connections, Docker, deployment, monitoring and scaling, with diagrams.",
+  "accent": "#a3e635",
+  "accentInk": "#4d7c0f",
+  "glyph": "JS▸",
+  "order": 7,
+  "runtime": "js",
+  "keywords": [
+    "learn Node.js",
+    "Node.js course",
+    "Node.js tutorial",
+    "Express 5 tutorial",
+    "Fastify tutorial",
+    "Node.js event loop",
+    "Node.js deployment"
+  ],
+  "courses": [
+    "foundations",
+    "apis-and-databases",
+    "production"
+  ]
+}

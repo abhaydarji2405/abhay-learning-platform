@@ -1,0 +1,17 @@
+{
+  "title": "Sample Databases of Famous Apps",
+  "subtitle": "Schemas in the style of Netflix, Facebook, Instagram, WhatsApp, Uber, Amazon, YouTube, Airbnb, Spotify and a bank, with diagrams and SQL.",
+  "level": "Intermediate → Expert",
+  "accent": "#f472b6",
+  "glyph": "{ }",
+  "accentInk": "#be185d",
+  "order": 3,
+  "volume": "API & Database Standards 3",
+  "keywords": [
+    "Netflix database schema",
+    "Facebook database schema",
+    "Uber database design",
+    "Amazon database schema",
+    "WhatsApp database design"
+  ]
+}

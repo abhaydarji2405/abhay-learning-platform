@@ -1,0 +1,17 @@
+{
+  "title": "Databases & Real APIs",
+  "subtitle": "SQLAlchemy, PostgreSQL, MySQL, SQLite, MongoDB, Redis, migrations, pagination, authentication, real-time APIs, jobs and testing.",
+  "level": "Intermediate → Advanced",
+  "accent": "#34d399",
+  "glyph": "API",
+  "accentInk": "#047857",
+  "order": 2,
+  "volume": "FastAPI 2",
+  "keywords": [
+    "FastAPI SQLAlchemy async",
+    "FastAPI MongoDB",
+    "FastAPI Redis",
+    "FastAPI authentication JWT",
+    "FastAPI testing"
+  ]
+}

@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PointerEffects } from "@/components/layout/PointerEffects";
 import { getTracks } from "@/lib/content/loader";
+import { domainMoveScript } from "@/lib/domainMove";
 import { websiteLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Analytics } from "@/components/seo/Analytics";
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: domainMoveScript(site.url) }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <JsonLd data={websiteLd()} />

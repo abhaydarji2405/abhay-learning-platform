@@ -11,7 +11,7 @@ The code pushes events to `window.dataLayer`, and GTM forwards them to GA4.
 
 ## One-time setup
 
-1. **GA4:** in Google Analytics, create a property and a Web data stream for `https://learning.abhaydarji.com`. Copy the
+1. **GA4:** in Google Analytics, create a property and a Web data stream for `https://learninglab.abhaydarji.com`. Copy the
    Measurement ID (`G-…`). In the stream's *Enhanced measurement* settings, keep *Page changes based on browser history
    events* on. That setting counts page views when users move between pages in the app.
 2. **GTM:** in Tag Manager, open *Admin > Import container*, choose [docs/gtm-container.json](gtm-container.json), pick

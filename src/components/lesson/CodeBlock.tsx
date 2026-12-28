@@ -52,12 +52,15 @@ const LANG_LABEL: Record<string, string> = {
   cypher: "Cypher",
   prisma: "Prisma schema",
   python: "Python",
+  py: "Python",
+  http: "HTTP",
+  nginx: "Nginx",
   dockerfile: "Dockerfile",
   toml: "TOML",
   ini: "Config",
 };
 
-const RUNTIME_LABEL: Record<RuntimeKind, string> = { js: "Run", react: "Run & preview", web: "Run in page", sql: "Run query" };
+const RUNTIME_LABEL: Record<RuntimeKind, string> = { js: "Run", react: "Run & preview", web: "Run in page", sql: "Run query", python: "Run" };
 
 function editorLang(lang: string): EditorLang {
   const l = lang.toLowerCase();
@@ -67,6 +70,7 @@ function editorLang(lang: string): EditorLang {
   if (l === "tsx") return "tsx";
   if (l === "jsx") return "jsx";
   if (l === "sql") return "sql";
+  if (l === "python" || l === "py") return "python";
   return "js";
 }
 
@@ -99,7 +103,9 @@ export function CodeBlock({
   const sqlRunner = useSqlRunner();
   const isSql = runtime === "sql";
   const isText = lang === "text" || lang === "plaintext";
-  const isDiagram = isText && /[┌┐└┘│─►▶]|[+|][-=]{3,}/.test(code);
+  // query results and console.table output are results, not diagrams
+  const isTable = isText && (/^\(\d+ rows?\)$/m.test(code) || code.includes("(index)"));
+  const isDiagram = isText && !isTable && /[┌┐└┘│─►▶]|[+|][-=]{3,}/.test(code);
   const label = isDiagram ? "Diagram" : LANG_LABEL[lang] ?? lang.toUpperCase();
   const firstLine = code.split("\n")[0];
   const fileName = firstLine.match(/^\s*(?:\/\/|#|<!--)\s*([\w./@-]+\.[a-z]{1,5})\b/i)?.[1];
@@ -114,7 +120,7 @@ export function CodeBlock({
     }
     runner.run({
       runtime,
-      lang: lang.toLowerCase() === "html" ? "html" : langFromFence(lang),
+      lang: runtime === "python" ? "python" : lang.toLowerCase() === "html" ? "html" : langFromFence(lang),
       code: source,
     });
   }, [runtime, lang, source, code, runner, sqlRunner]);
@@ -150,7 +156,7 @@ export function CodeBlock({
   const busy = isSql
     ? sqlRunner.status === "running" || sqlRunner.status === "starting"
     : runner.status === "running" || runner.status === "compiling";
-  const canStop = busy && (runtime === "js" || isSql);
+  const canStop = busy && (runtime === "js" || runtime === "python" || isSql);
   const showFrame = !!runner.frame;
 
   if (isText && !isDiagram && code.split("\n").length <= 40) {
@@ -274,6 +280,7 @@ export function CodeBlock({
               status={runner.status}
               timers={runner.timers}
               duration={runner.duration}
+              durationLabel={runtime === "python" ? "ran in" : undefined}
               className="max-h-72 border-t border-white/[.06]"
               emptyText={runtime === "react" ? "Console output from the component appears here." : "Press Run to see output here."}
             />

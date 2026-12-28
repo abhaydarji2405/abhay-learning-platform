@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Share2,
   Square,
+  SquareTerminal,
   Zap,
 } from "lucide-react";
 import { useRunner } from "@/lib/runner/useRunner";
@@ -39,6 +40,7 @@ const SAVE_KEY = "learning-lab:playground:v1";
 const MODES: { id: PlaygroundMode; label: string; icon: typeof Braces }[] = [
   { id: "javascript", label: "JavaScript", icon: Braces },
   { id: "typescript", label: "TypeScript", icon: FileCode2 },
+  { id: "python", label: "Python", icon: SquareTerminal },
   { id: "react", label: "React", icon: Atom },
   { id: "web", label: "HTML/CSS/JS", icon: Globe },
   { id: "sql", label: "SQL", icon: Database },
@@ -60,6 +62,7 @@ function filesFor(s: PlaygroundState): { id: FileId; name: string; lang: EditorL
       { id: "code", name: "script.js", lang: "js" },
     ];
   if (s.mode === "typescript") return [{ id: "code", name: "index.ts", lang: "ts" }];
+  if (s.mode === "python") return [{ id: "code", name: "main.py", lang: "python" }];
   if (s.mode === "sql") return [{ id: "code", name: "query.sql", lang: "sql" }];
   return [{ id: "code", name: "index.js", lang: "js" }];
 }
@@ -203,6 +206,8 @@ export function Playground({ initialMode = "javascript" }: { initialMode?: Playg
       runner.run({ runtime: "react", lang: s.ts ? "tsx" : "jsx", code: s.code, css: s.css, strictMode: strict });
     } else if (s.mode === "web") {
       runner.run({ runtime: "web", lang: "js", code: s.code, css: s.css, html: s.html });
+    } else if (s.mode === "python") {
+      runner.run({ runtime: "python", lang: "python", code: s.code });
     } else {
       runner.run({ runtime: "js", lang: s.mode === "typescript" ? "ts" : "js", code: s.code });
     }
@@ -579,6 +584,7 @@ export function Playground({ initialMode = "javascript" }: { initialMode?: Playg
               status={runner.status}
               timers={runner.timers}
               duration={runner.duration}
+              durationLabel={state.mode === "python" ? "ran in" : undefined}
               className="absolute inset-0"
               emptyText={hasPreview ? "console.log output from the preview shows here." : "Press Run (⌘/Ctrl + Enter) to see output here."}
               actions={

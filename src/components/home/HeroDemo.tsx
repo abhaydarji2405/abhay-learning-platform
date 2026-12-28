@@ -55,6 +55,33 @@ function label(p: Payment) {
     note: "TypeScript finds the bug before you run",
   },
   {
+    file: "shapes.py",
+    code: `from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+print(Point(2, 3))
+print(Point(2, 3) == Point(2, 3))`,
+    output: ["Point(x=2, y=3)", "True"],
+    note: "Real Python, right in your browser",
+  },
+  {
+    file: "main.py",
+    code: `app = FastAPI()
+
+class Item(BaseModel):
+    price: float = Field(gt=0)
+
+@app.post("/items", status_code=201)
+def create(item: Item):
+    return item`,
+    output: ['POST {"price": 9.5}  201 Created', 'POST {"price": -1}   422 greater than 0'],
+    note: "FastAPI checks the data for you",
+  },
+  {
     file: "orders.sql",
     code: `SELECT status, count(*) AS orders
 FROM orders

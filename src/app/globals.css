@@ -3,7 +3,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Design tokens follow abhaydarji.com so learning.abhaydarji.com feels like the same site:
+ * Design tokens follow abhaydarji.com so learninglab.abhaydarji.com feels like the same site:
  * near-black canvas, lime accent, violet/aqua secondaries, Space Grotesk + Inter + JetBrains Mono.
  */
 :root,

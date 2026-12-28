@@ -1,0 +1,16 @@
+{
+  "title": "Database Standards",
+  "subtitle": "How databases are created and connected: naming, types, keys, relations, indexes, transactions, pools, migrations, security and review.",
+  "level": "Beginner → Expert",
+  "accent": "#f472b6",
+  "glyph": "{ }",
+  "accentInk": "#be185d",
+  "order": 2,
+  "volume": "API & Database Standards 2",
+  "keywords": [
+    "database naming conventions",
+    "database design best practices",
+    "connection pooling",
+    "primary key UUID vs bigint"
+  ]
+}

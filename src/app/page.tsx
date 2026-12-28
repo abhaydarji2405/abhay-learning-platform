@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     title: "Run",
-    text: "Every example runs right inside the lesson. Edit it, break it, fix it. React examples render a live preview, TypeScript is checked by the real compiler, and SQL runs on a real PostgreSQL in your browser.",
+    text: "Most examples run right inside the lesson. Edit it, break it, fix it. React examples render a live preview, TypeScript is checked by the real compiler, and Python and PostgreSQL run right in your browser. What needs a server of your own, like Node.js or AWS, shows its real output.",
   },
   {
     title: "Practise",
@@ -74,6 +74,26 @@ const TOPICS = [
   "MongoDB",
   "Redis",
   "Sharding",
+  "Python classes",
+  "Decorators",
+  "Generators",
+  "asyncio",
+  "FastAPI",
+  "Pydantic",
+  "SQLAlchemy",
+  "REST API design",
+  "HTTP status codes",
+  "Pagination",
+  "Netflix's database",
+  "Node.js streams",
+  "Express & Fastify",
+  "JWT & OAuth",
+  "Docker",
+  "Nginx",
+  "EC2 instances",
+  "Security groups",
+  "Load balancers",
+  "Auto Scaling",
 ];
 
 export default function Home() {
@@ -107,6 +127,10 @@ export default function Home() {
                   "SQL, from your first SELECT to window functions",
                   "PostgreSQL internals, indexes and the planner",
                   "Migrations, NoSQL and distributed data",
+                  "Python, from print() to asyncio",
+                  "FastAPI and Node.js, up to production",
+                  "API standards, and databases like Netflix's",
+                  "AWS EC2, explained like you are ten",
                 ]}
               />
             </div>

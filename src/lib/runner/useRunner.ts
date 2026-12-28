@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RuntimeKind } from "@/lib/content/types";
 import { reactDocument, webDocument } from "./frame";
+import { pythonWarm, runPython } from "./python";
 import { CompileError, prepareDomScript, prepareReactCode, prepareWorkerCode, type SourceLang } from "./transform";
 
 export type LogLevel = "log" | "info" | "warn" | "error" | "debug" | "group" | "hint" | "system";
@@ -15,7 +16,7 @@ export type RunStatus = "idle" | "compiling" | "running" | "done" | "stopped";
 
 export interface RunRequest {
   runtime: RuntimeKind;
-  lang: SourceLang | "html";
+  lang: SourceLang | "html" | "python";
   code: string;
   css?: string;
   html?: string;
@@ -45,6 +46,7 @@ export function useRunner() {
   const watchdogRef = useRef<number | null>(null);
   const lastPongRef = useRef(0);
   const runIdRef = useRef("");
+  const stopPythonRef = useRef<(() => void) | null>(null);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const bufferRef = useRef<LogEntry[]>([]);
   const flushRef = useRef<number | null>(null);
@@ -77,16 +79,24 @@ export function useRunner() {
     [flush]
   );
 
+  /** show buffered output now, so that it never appears after "finished" */
+  const flushNow = useCallback(() => {
+    if (flushRef.current !== null) cancelAnimationFrame(flushRef.current);
+    flush();
+  }, [flush]);
+
   const killWorker = useCallback(() => {
     if (watchdogRef.current !== null) window.clearInterval(watchdogRef.current);
     watchdogRef.current = null;
     workerRef.current?.terminate();
     workerRef.current = null;
+    stopPythonRef.current?.();
+    stopPythonRef.current = null;
     setTimers(0);
   }, []);
 
   const stop = useCallback(() => {
-    const hadWorker = !!workerRef.current;
+    const hadWorker = !!workerRef.current || !!stopPythonRef.current;
     killWorker();
     if (frame) setFrame(null);
     if (hadWorker || frame) {
@@ -128,6 +138,40 @@ export function useRunner() {
       setStatus("compiling");
       const origin = window.location.origin;
       try {
+        if (req.runtime === "python") {
+          setFrame(null);
+          if (!pythonWarm()) push("system", "Starting Python (about 6 MB, only the first time)…");
+          // print() sends pieces of lines: show whole lines
+          const rest = { out: "", err: "" };
+          const emit = (stream: "out" | "err", text: string, last = false) => {
+            const lines = (rest[stream] + text).split("\n");
+            rest[stream] = last ? "" : lines.pop()!;
+            const block = lines.join("\n");
+            if (block || (!last && lines.length)) push(stream === "out" ? "log" : "warn", block);
+          };
+          const finish = () => {
+            stopPythonRef.current = null;
+            for (const s of ["out", "err"] as const) if (rest[s]) emit(s, "", true);
+          };
+          stopPythonRef.current = runPython(req.code, {
+            onStart: () => setStatus("running"),
+            onText: emit,
+            onDone: (error, ms) => {
+              finish();
+              if (error) push("error", error);
+              flushNow();
+              setDuration(ms);
+              setStatus("done");
+            },
+            onFatal: (message) => {
+              finish();
+              push("error", message);
+              setStatus("stopped");
+            },
+          });
+          return;
+        }
+        if (req.lang === "python") throw new Error("Python code needs the Python runtime.");
         if (req.runtime === "js") {
           setFrame(null);
           const code = await prepareWorkerCode(req.code, req.lang === "html" ? "js" : req.lang);
@@ -142,6 +186,7 @@ export function useRunner() {
             else if (d.type === "status") {
               if (typeof d.timers === "number") setTimers(d.timers);
               if (d.phase === "done") {
+                flushNow();
                 setDuration(d.ms);
                 setStatus("done");
               }
@@ -193,7 +238,7 @@ export function useRunner() {
         setStatus("done");
       }
     },
-    [clear, killWorker, push]
+    [clear, flushNow, killWorker, push]
   );
 
   return { logs, status, timers, duration, frame, frameRef, frameHeight, run, stop, clear };

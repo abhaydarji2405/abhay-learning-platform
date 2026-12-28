@@ -1,0 +1,17 @@
+{
+  "title": "FastAPI in Production",
+  "subtitle": "What happens to a request, workers and connection pools, Docker, Nginx, HTTPS, CI/CD, monitoring, security, scaling and failures.",
+  "level": "Advanced → Expert",
+  "accent": "#34d399",
+  "glyph": "API",
+  "accentInk": "#047857",
+  "order": 3,
+  "volume": "FastAPI 3",
+  "keywords": [
+    "deploy FastAPI",
+    "FastAPI Docker",
+    "FastAPI Nginx",
+    "uvicorn workers",
+    "FastAPI production"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Object-Oriented Python",
+  "subtitle": "Classes, properties, inheritance, protocols, special methods, dataclasses, design patterns, descriptors and metaclasses.",
+  "level": "Beginner → Advanced",
+  "accent": "#38bdf8",
+  "glyph": "PY",
+  "accentInk": "#0369a1",
+  "order": 2,
+  "volume": "Python 2",
+  "keywords": [
+    "Python OOP",
+    "Python classes",
+    "Python inheritance",
+    "Python dataclass",
+    "Python design patterns"
+  ]
+}

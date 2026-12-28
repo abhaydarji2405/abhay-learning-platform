@@ -28,6 +28,7 @@ export function ConsoleView({
   status,
   timers,
   duration,
+  durationLabel = "sync part ran in",
   className = "",
   emptyText = "Press Run to see output here.",
   actions,
@@ -36,6 +37,7 @@ export function ConsoleView({
   status: RunStatus;
   timers: number;
   duration: number | null;
+  durationLabel?: string;
   className?: string;
   emptyText?: string;
   /** extra controls shown at the right end of the console header */
@@ -68,7 +70,7 @@ export function ConsoleView({
               <Timer size={12} /> {timers} timer{timers > 1 ? "s" : ""} pending
             </span>
           )}
-          {duration !== null && <span className="text-slate-500">sync part ran in {duration.toFixed(1)} ms</span>}
+          {duration !== null && <span className="text-slate-500">{durationLabel} {duration.toFixed(1)} ms</span>}
           {status === "stopped" && <span className="text-rose-400">stopped</span>}
         </span>
         {actions}

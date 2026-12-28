@@ -1,0 +1,17 @@
+{
+  "title": "Node.js in Production",
+  "subtitle": "Life of a request, clusters, connection pools, graceful shutdown, Docker, Nginx, CI/CD, logs, metrics, security, memory and scaling.",
+  "level": "Advanced → Expert",
+  "accent": "#a3e635",
+  "glyph": "JS▸",
+  "accentInk": "#4d7c0f",
+  "order": 3,
+  "volume": "Node.js 3",
+  "keywords": [
+    "deploy Node.js",
+    "Node.js Docker",
+    "Node.js cluster",
+    "Node.js memory leak",
+    "Node.js production best practices"
+  ]
+}

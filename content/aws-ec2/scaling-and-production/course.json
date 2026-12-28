@@ -1,0 +1,17 @@
+{
+  "title": "EC2 Scaling & Production",
+  "subtitle": "IAM roles, load balancers, auto scaling, deploying FastAPI and Node.js, HTTPS, monitoring, backups, spot, high availability and troubleshooting.",
+  "level": "Intermediate → Expert",
+  "accent": "#fb923c",
+  "glyph": "EC2",
+  "accentInk": "#c2410c",
+  "order": 2,
+  "volume": "AWS EC2 2",
+  "keywords": [
+    "EC2 load balancer",
+    "EC2 auto scaling",
+    "deploy FastAPI on EC2",
+    "deploy Node.js on EC2",
+    "EC2 troubleshooting"
+  ]
+}

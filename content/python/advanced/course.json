@@ -1,0 +1,17 @@
+{
+  "title": "Advanced Python",
+  "subtitle": "Iterators, generators, decorators, context managers, type hints, threads, processes, asyncio and how CPython works inside.",
+  "level": "Intermediate → Expert",
+  "accent": "#38bdf8",
+  "glyph": "PY",
+  "accentInk": "#0369a1",
+  "order": 3,
+  "volume": "Python 3",
+  "keywords": [
+    "Python generators",
+    "Python decorators",
+    "Python type hints",
+    "Python asyncio",
+    "Python GIL"
+  ]
+}

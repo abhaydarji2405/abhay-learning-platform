@@ -24,6 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Playground", url: "/playground", description: "Write and run code" },
       { name: "TypeScript playground", url: "/playground/typescript", description: "Write TypeScript with live type checking" },
+      { name: "Python playground", url: "/playground/python", description: "Write and run Python" },
       { name: "Review cards", url: "/review", description: "Practice questions due today" },
       { name: "My progress", url: "/progress" },
     ],

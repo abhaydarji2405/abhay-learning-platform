@@ -3,9 +3,9 @@ export const site = {
   shortName: "Learning Lab",
   tagline: "Learn anything, from your first line to expert level.",
   /** used for <title> on the home page */
-  homeTitle: "Learning Lab: free JavaScript, TypeScript, React & SQL courses",
+  homeTitle: "Learning Lab: free JavaScript, React, Python, Node.js & SQL courses",
   description:
-    "Free JavaScript, TypeScript, React and SQL courses in plain words: code that runs in your browser, practice questions and spaced review, from beginner to expert.",
+    "Free JavaScript, TypeScript, React, Python, FastAPI, Node.js, SQL and AWS EC2 courses in plain words. Run the code in your browser, from beginner to expert.",
   keywords: [
     "learn JavaScript",
     "learn React",
@@ -31,8 +31,18 @@ export const site = {
     "NoSQL",
     "MongoDB",
     "Redis",
+    "learn Python",
+    "Python course",
+    "Python playground",
+    "FastAPI tutorial",
+    "Node.js course",
+    "REST API design",
+    "HTTP status codes",
+    "database schema examples",
+    "backend development course",
+    "AWS EC2 tutorial",
   ],
-  url: "https://learning.abhaydarji.com",
+  url: "https://learninglab.abhaydarji.com",
   locale: "en_US",
   author: {
     name: "Abhay Darji",

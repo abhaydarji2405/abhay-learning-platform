@@ -20,6 +20,15 @@ function cleanSequence(code: string) {
     .join("\n");
 }
 
+/** The same chart from top to bottom, for places where left to right is too wide. */
+const topDown = (code: string) => code.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/, "$1TB");
+
+/** How much the chart shrinks to fit the width; below about 0.7 the text gets hard to read. */
+function scaleIn(width: number, svg: string) {
+  const w = Number(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/.exec(svg)?.[1] ?? 1);
+  return Math.min(1, width / w);
+}
+
 export function Mermaid({ id, code }: { id: string; code: string }) {
   const theme = useTheme();
   const ref = useRef<HTMLDivElement>(null);
@@ -95,14 +104,22 @@ export function Mermaid({ id, code }: { id: string; code: string }) {
                 fontSize: "14px",
               },
         });
-        const { svg } = await mermaid.render(`mmd-${id}-${dark ? "d" : "l"}`, cleanSequence(code));
+        const source = cleanSequence(code);
+        const key = `${id}-${dark ? "d" : "l"}`;
+        let { svg } = await mermaid.render(`mmd-${key}`, source);
+        const flipped = topDown(source);
+        const width = (ref.current?.clientWidth ?? 700) - 40;
+        if (flipped !== source && scaleIn(width, svg) < 0.72) {
+          const other = (await mermaid.render(`mmt-${key}`, flipped)).svg;
+          if (scaleIn(width, other) > scaleIn(width, svg) * 1.15) svg = other;
+        }
         if (!cancelled) {
           setSvg(svg);
           setFailed(false);
         }
       } catch {
         if (!cancelled) setFailed(true);
-        document.getElementById(`dmmd-${id}-${dark ? "d" : "l"}`)?.remove();
+        for (const p of ["dmmd", "dmmt"]) document.getElementById(`${p}-${id}-${dark ? "d" : "l"}`)?.remove();
       }
     });
     return () => {

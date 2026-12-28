@@ -1,0 +1,23 @@
+{
+  "title": "AWS EC2",
+  "tagline": "Every EC2 idea in plain words, from your first server to auto scaling.",
+  "description": "Two courses: EC2 foundations (instances, images, storage, networks, security groups, keys, IP addresses, costs) and EC2 at expert level (load balancers, auto scaling, IAM, monitoring, deployment, high availability, troubleshooting), all explained simply with examples and diagrams.",
+  "accent": "#fb923c",
+  "accentInk": "#c2410c",
+  "glyph": "EC2",
+  "order": 8,
+  "runtime": "js",
+  "keywords": [
+    "AWS EC2 tutorial",
+    "learn EC2",
+    "EC2 for beginners",
+    "EC2 security group",
+    "EBS volume types",
+    "EC2 auto scaling",
+    "deploy to EC2"
+  ],
+  "courses": [
+    "foundations",
+    "scaling-and-production"
+  ]
+}

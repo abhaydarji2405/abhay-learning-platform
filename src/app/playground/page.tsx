@@ -5,9 +5,9 @@ import { breadcrumbLd, freeOffer, pageMetadata, personLd } from "@/lib/seo";
 import { absoluteUrl, site } from "@/config/site";
 
 const description =
-  "Write and run JavaScript, TypeScript with live type checking, React with Redux, HTML/CSS and SQL on real PostgreSQL, right in the browser. Free, no sign-up.";
+  "Write and run JavaScript, TypeScript with live type checking, Python, React, HTML/CSS and SQL on real PostgreSQL, right in the browser. Free, no sign-up.";
 
-export const metadata: Metadata = pageMetadata({ title: "Online JavaScript, TypeScript, React & SQL playground", description, path: "/playground" });
+export const metadata: Metadata = pageMetadata({ title: "Online JavaScript, TypeScript, Python, React & SQL playground", description, path: "/playground" });
 
 const ld = [
   breadcrumbLd([{ name: "Playground", path: "/playground" }]),
@@ -26,6 +26,7 @@ const ld = [
     author: personLd,
     featureList: [
       "Run JavaScript and TypeScript",
+      "Run Python 3.14 with its standard library",
       "TypeScript type checking, hover types and JavaScript output",
       "Live React preview with Redux Toolkit, React Router, Zustand and TanStack Query",
       "HTML/CSS preview",

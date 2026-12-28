@@ -1,0 +1,25 @@
+{
+  "title": "Python",
+  "tagline": "From your first line to OOP, async, testing and professional projects.",
+  "description": "Four courses: Python foundations, object-oriented Python, advanced Python (generators, decorators, typing, async, internals), and professional Python with testing, packaging, databases and performance. Examples run in your browser.",
+  "accent": "#38bdf8",
+  "accentInk": "#0369a1",
+  "glyph": "PY",
+  "order": 4,
+  "runtime": "python",
+  "keywords": [
+    "learn Python",
+    "Python course",
+    "Python tutorial",
+    "Python OOP",
+    "Python for beginners",
+    "advanced Python",
+    "Python asyncio"
+  ],
+  "courses": [
+    "foundations",
+    "oop",
+    "advanced",
+    "professional"
+  ]
+}

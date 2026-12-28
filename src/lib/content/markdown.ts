@@ -110,10 +110,14 @@ const REACT_HINT_TS =
 const DOM_HINT =
   /\bdocument\.|\bwindow\.(?!setTimeout|clearTimeout)|addEventListener\(|querySelector|getElementById|requestAnimationFrame|IntersectionObserver|ResizeObserver|MutationObserver|\bnavigator\.|new\s+Worker\(/;
 const NODE_ONLY =
-  /\bmodule\.exports\b|\brequire\(\s*['"]|from\s+['"]node:|\bprocess\.(?:argv|env|exit|cwd)|__dirname|\bexpress\(\)|createServer\(/;
+  /\bmodule\.exports\b|\brequire\(\s*['"]|from\s+['"]node:|import\(\s*['"]node:|\bprocess\.(?:argv|env|exit|cwd|version|platform|arch|memoryUsage|nextTick|on|once|stdout|stderr|stdin|hrtime|uptime|pid)\b|\bBuffer\.\w|\bsetImmediate\(|__dirname|\bexpress\(\)|createServer\(/;
 /** Database drivers, ORMs and cloud SDKs: code using them needs a server, so it is shown, not run. */
 const SERVER_LIBS =
   /(?:from\s+|import\s*\(\s*|import\s+)['"](?:pg|pg-pool|pg-promise|pg-cursor|pg-copy-streams|postgres|mysql2?|better-sqlite3|sqlite3|@prisma\/[\w-]+|prisma|drizzle-orm[\w/-]*|drizzle-kit|knex|kysely[\w/-]*|typeorm|sequelize|mongodb|mongoose|ioredis|redis|@redis\/[\w-]+|@neondatabase\/[\w-]+|@vercel\/postgres|@supabase\/[\w-]+|@aws-sdk\/[\w-]+|cassandra-driver|neo4j-driver|@elastic\/[\w-]+|@opensearch-project\/[\w-]+|kafkajs|bullmq|node-pg-migrate|testcontainers|@testcontainers\/[\w-]+|vitest|@electric-sql\/pglite[\w/-]*|dataloader|zod|fastify|hono|express)['"]/;
+
+/** Python that needs a server, extra packages, threads, processes, time zone files or a terminal: shown, not run. */
+const PY_LOCAL =
+  /^\s*(?:from|import)\s+(?:fastapi|starlette|uvicorn|pydantic|pydantic_settings|sqlalchemy|sqlmodel|alembic|asyncpg|psycopg|pymongo|redis|aiosqlite|aiomysql|httpx|requests|jwt|pwdlib|pytest|hypothesis|numpy|pandas|boto3|threading|multiprocessing|subprocess|socket|socketserver|zoneinfo|concurrent|ctypes|curses|tkinter|venv|profiling|app|main)\b|\binput\(|\basyncio\.(?:to_thread|open_connection|start_server|create_subprocess)|run_in_executor|getsizeof\(|\.scrypt\(|http\.server|urlopen\(/m;
 
 /** Can the browser's type checker handle this block? It knows the DOM and React, but no other packages. */
 function isCheckable(lang: string, code: string, flags: string[]) {
@@ -127,6 +131,7 @@ export function detectRuntime(lang: string, code: string): RuntimeKind | null {
   const l = lang.toLowerCase();
   if (l === "html") return "web";
   if (l === "sql") return "sql";
+  if (l === "python" || l === "py") return PY_LOCAL.test(code) ? null : "python";
   const isScript = ["js", "javascript", "mjs", "ts", "typescript", "jsx", "tsx"].includes(l);
   if (!isScript) return null;
   // `declare` promises a value that does not exist here: such examples can only be type-checked
@@ -301,7 +306,7 @@ function mdToBlocks(text: string, ctx: Ctx, inBox: boolean): Block[] {
       const c = tok as Tokens.Code;
       const [first, ...flags] = (c.lang || "").trim().split(/\s+/);
       const lang = first.toLowerCase() || "text";
-      const norun = flags.includes("norun");
+      const norun = flags.includes("norun") || flags.includes("local"); // local: the books run it, a browser cannot
       const forRuntime = ctx.options.runZod ? c.text.replace(/from\s+["']zod["']/g, "") : c.text;
       flush();
       if (lang === "mermaid") {

@@ -1,0 +1,17 @@
+{
+  "title": "EC2 Foundations",
+  "subtitle": "The cloud, your first instance, types, images, keys, security groups, networks, IP addresses, EBS, user data, metadata and prices.",
+  "level": "Beginner → Intermediate",
+  "accent": "#fb923c",
+  "glyph": "EC2",
+  "accentInk": "#c2410c",
+  "order": 1,
+  "volume": "AWS EC2 1",
+  "keywords": [
+    "EC2 for beginners",
+    "EC2 instance types",
+    "EC2 security groups",
+    "EBS explained",
+    "EC2 pricing"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "API Standards",
+  "subtitle": "HTTP, resources, methods, status codes, errors, pagination, filtering, versioning, idempotency, caching, security and documentation.",
+  "level": "Beginner → Expert",
+  "accent": "#f472b6",
+  "glyph": "{ }",
+  "accentInk": "#be185d",
+  "order": 1,
+  "volume": "API & Database Standards 1",
+  "keywords": [
+    "HTTP status codes",
+    "HTTP methods",
+    "REST API design",
+    "API pagination",
+    "API versioning",
+    "idempotency key"
+  ]
+}

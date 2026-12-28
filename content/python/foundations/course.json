@@ -1,0 +1,17 @@
+{
+  "title": "Python Foundations",
+  "subtitle": "Setup, values, text, decisions, loops, lists, dictionaries, functions, files, errors and three small projects.",
+  "level": "Beginner",
+  "accent": "#38bdf8",
+  "glyph": "PY",
+  "accentInk": "#0369a1",
+  "order": 1,
+  "volume": "Python 1",
+  "keywords": [
+    "Python basics",
+    "Python for beginners",
+    "Python lists",
+    "Python dictionaries",
+    "Python functions"
+  ]
+}

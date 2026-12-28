@@ -1,0 +1,17 @@
+{
+  "title": "APIs & Databases",
+  "subtitle": "Express 5, Fastify, validation, errors, PostgreSQL, MySQL, MongoDB, Redis, authentication, pagination, real-time, jobs and testing.",
+  "level": "Intermediate → Advanced",
+  "accent": "#a3e635",
+  "glyph": "JS▸",
+  "accentInk": "#4d7c0f",
+  "order": 2,
+  "volume": "Node.js 2",
+  "keywords": [
+    "Express 5 tutorial",
+    "Fastify tutorial",
+    "Node.js PostgreSQL",
+    "Node.js MongoDB",
+    "Node.js JWT authentication"
+  ]
+}

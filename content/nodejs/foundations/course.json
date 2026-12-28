@@ -1,0 +1,17 @@
+{
+  "title": "Node.js Foundations",
+  "subtitle": "How Node.js works, modules, npm, files, the event loop, events, buffers, streams, processes and an HTTP server from scratch.",
+  "level": "Beginner → Intermediate",
+  "accent": "#a3e635",
+  "glyph": "JS▸",
+  "accentInk": "#4d7c0f",
+  "order": 1,
+  "volume": "Node.js 1",
+  "keywords": [
+    "Node.js for beginners",
+    "Node.js event loop",
+    "Node.js streams",
+    "npm tutorial",
+    "Node.js modules"
+  ]
+}

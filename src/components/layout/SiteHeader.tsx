@@ -94,35 +94,21 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.98 }}
                   transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute left-1/2 top-full mt-3 grid w-[580px] -translate-x-1/2 grid-cols-2 gap-1 rounded-[20px] border border-line bg-surface p-2 shadow-[var(--shadow-lg)]"
+                  className="absolute left-1/2 top-full mt-3 grid max-h-[calc(100dvh-100px)] w-[780px] -translate-x-1/2 grid-cols-3 gap-1 overflow-y-auto rounded-[20px] border border-line bg-surface p-2.5 shadow-[var(--shadow-lg)]"
                 >
                   {tracks.map((t) => (
-                    <div key={t.slug} className="rounded-2xl p-2">
-                      <Link href={t.href} className="flex items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-surface-2">
-                        <span
-                          className="grid size-9 place-items-center rounded-xl font-display text-xs font-bold"
-                          style={{ background: `color-mix(in srgb, ${t.accent} 16%, transparent)`, color: t.accent }}
-                        >
-                          <TrackGlyph glyph={t.glyph} size={17} />
-                        </span>
-                        <span className="font-display font-semibold tracking-tight text-fg">{t.title}</span>
-                      </Link>
-                      <ul className="mt-1 space-y-0.5">
-                        {t.courses.map((c) => (
-                          <li key={c.href}>
-                            <Link
-                              href={c.href}
-                              className="group/c flex items-baseline gap-2 rounded-lg px-2 py-1.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-                            >
-                              <span className="font-mono text-[10px] text-mute-2 group-hover/c:text-brand">
-                                {c.volume.replace(/\D+/g, "").padStart(2, "0")}
-                              </span>
-                              {c.title}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <Link key={t.slug} href={t.href} className="flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-surface-2">
+                      <span
+                        className="grid size-10 flex-none place-items-center rounded-xl font-display text-xs font-bold"
+                        style={{ background: `color-mix(in srgb, ${t.accent} 16%, transparent)`, color: t.accent }}
+                      >
+                        <TrackGlyph glyph={t.glyph} size={18} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-display font-semibold leading-tight tracking-tight text-fg">{t.title}</span>
+                        <span className="mt-1 block font-mono text-[11px] text-mute-2">{t.courses.length} courses</span>
+                      </span>
+                    </Link>
                   ))}
                 </motion.div>
               )}
@@ -182,21 +168,20 @@ export function SiteHeader({ tracks }: { tracks: NavTrack[] }) {
             className="overflow-hidden border-t border-line lg:hidden"
             aria-label="Mobile"
           >
-            <div className="space-y-5 px-5 py-5">
-              {tracks.map((t) => (
-                <div key={t.slug}>
-                  <Link href={t.href} className="font-display text-lg font-semibold text-fg">
-                    {t.title}
+            <div className="max-h-[calc(100dvh-68px)] space-y-5 overflow-y-auto overscroll-contain px-5 py-5">
+              <div className="grid grid-cols-2 gap-1.5">
+                {tracks.map((t) => (
+                  <Link key={t.slug} href={t.href} className="flex items-center gap-2.5 rounded-xl px-2 py-2.5 hover:bg-surface-2">
+                    <span
+                      className="grid size-9 flex-none place-items-center rounded-xl font-display text-xs font-bold"
+                      style={{ background: `color-mix(in srgb, ${t.accent} 16%, transparent)`, color: t.accent }}
+                    >
+                      <TrackGlyph glyph={t.glyph} size={17} />
+                    </span>
+                    <span className="min-w-0 font-display text-[0.95rem] font-semibold leading-tight text-fg">{t.title}</span>
                   </Link>
-                  <div className="mt-1 grid grid-cols-2 gap-1">
-                    {t.courses.map((c) => (
-                      <Link key={c.href} href={c.href} className="rounded-lg px-2 py-1.5 text-sm text-muted hover:bg-surface-2">
-                        {c.title}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                 {links.map((l) => (
                   <Link key={l.href} href={l.href} className="btn btn-ghost btn-sm">

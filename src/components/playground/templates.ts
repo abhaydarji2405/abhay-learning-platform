@@ -1,10 +1,11 @@
 import type { PlaygroundState } from "@/lib/runner/share";
+import { PYTHON_TEMPLATES } from "./templates.python";
 import { TYPESCRIPT_TEMPLATES } from "./templates.typescript";
 
 export interface Template {
   id: string;
   label: string;
-  group: "JavaScript" | "TypeScript" | "React" | "State" | "Web" | "SQL";
+  group: "JavaScript" | "TypeScript" | "Python" | "React" | "State" | "Web" | "SQL";
   state: PlaygroundState;
 }
 
@@ -84,6 +85,7 @@ main();
     },
   },
   ...TYPESCRIPT_TEMPLATES,
+  ...PYTHON_TEMPLATES,
   {
     id: "react-counter",
     label: "Counter (useState)",

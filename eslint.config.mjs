@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
     // copied from node_modules by scripts/
     "public/runner/typescript/**",
     "public/runner/pglite/**",
+    "public/runner/pyodide/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

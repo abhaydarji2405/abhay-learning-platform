@@ -53,7 +53,7 @@ feature needs a newer version, the text says so.
 
 ## Option 0: The Browser Playground
 
-The quickest start needs no install at all. On **learning.abhaydarji.com**, every `sql` box in
+The quickest start needs no install at all. On **learninglab.abhaydarji.com**, every `sql` box in
 this series has a **Run** button. It runs on **PGlite**, a build of PostgreSQL compiled to
 WebAssembly that runs entirely inside your browser tab. Nothing is sent to a server.
 
@@ -563,11 +563,11 @@ changed. You'll see all three in `\l`.
 
 The sample database is one SQL script, `shop.sql`. It creates the seven tables and inserts
 all the rows. It sits next to these PDFs, and you can download it from
-`https://learning.abhaydarji.com/downloads/shop.sql`. Save it to a folder, open a terminal
+`https://learninglab.abhaydarji.com/downloads/shop.sql`. Save it to a folder, open a terminal
 there, and load it into your new database:
 
 ```bash
-curl -O https://learning.abhaydarji.com/downloads/shop.sql
+curl -O https://learninglab.abhaydarji.com/downloads/shop.sql
 ```
 
 ```bash
