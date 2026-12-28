@@ -42,6 +42,19 @@ console.log(store.getState().cart.items);`,
     note: "Redux flow: dispatch → reducer → state",
   },
   {
+    file: "payment.ts",
+    code: `type Payment =
+  | { method: "card"; last4: string }
+  | { method: "paypal"; email: string };
+
+function label(p: Payment) {
+  if (p.method === "card") return p.last4;
+  return p.last4;   // only cards have this
+}`,
+    output: ["Property 'last4' does not exist on", "type '{ method: \"paypal\"; … }'."],
+    note: "TypeScript finds the bug before you run",
+  },
+  {
     file: "orders.sql",
     code: `SELECT status, count(*) AS orders
 FROM orders

@@ -7,6 +7,9 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // copied from node_modules by scripts/
+    "public/runner/typescript/**",
+    "public/runner/pglite/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

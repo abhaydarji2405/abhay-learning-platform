@@ -1,0 +1,26 @@
+{
+  "title": "TypeScript",
+  "tagline": "From your first type to expert types, React and a full JS migration.",
+  "description": "Four courses: TypeScript foundations, the type system in depth, TypeScript for React developers, and migrating JavaScript and React projects to TypeScript. Every example is checked by the real compiler in your browser.",
+  "accent": "#60a5fa",
+  "accentInk": "#1e4f8a",
+  "glyph": "TS",
+  "order": 2.5,
+  "runtime": "js",
+  "typecheck": true,
+  "keywords": [
+    "TypeScript",
+    "TypeScript course",
+    "TypeScript tutorial",
+    "learn TypeScript",
+    "TypeScript for React developers",
+    "JavaScript to TypeScript migration",
+    "TypeScript 7"
+  ],
+  "courses": [
+    "foundations",
+    "type-system",
+    "react",
+    "migration-and-production"
+  ]
+}

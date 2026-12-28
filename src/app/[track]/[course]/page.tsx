@@ -25,6 +25,7 @@ export async function generateMetadata(props: PageProps<"/[track]/[course]">): P
     title: `${c.title} (${c.volume})`,
     description: `${c.subtitle} ${c.chapters.length} free chapters with runnable code and practice questions.`,
     path: c.href,
+    keywords: c.keywords,
     imageAlt: `${c.title}: free course on Learning Lab (${c.level})`,
   });
 }
@@ -55,6 +56,7 @@ export default async function CoursePage(props: PageProps<"/[track]/[course]">) 
       url: absoluteUrl(c.href),
       inLanguage: "en",
       educationalLevel: c.level,
+      ...(c.keywords ? { keywords: c.keywords.join(", ") } : {}),
       teaches: c.chapters.map((x) => x.title),
       isAccessibleForFree: true,
       provider: providerLd,

@@ -1,4 +1,5 @@
 import { resolveBare, resolveBareForWorker } from "./importmap";
+import { needsCompiler, typescript } from "./typescript";
 
 export type SourceLang = "js" | "ts" | "jsx" | "tsx";
 
@@ -146,7 +147,9 @@ export function autoFixReact(source: string): PrepareResult {
 
 export async function prepareWorkerCode(source: string, lang: SourceLang) {
   let code = source;
-  if (lang === "ts" || lang === "tsx") code = await strip(code, lang === "tsx" ? ["typescript", "jsx"] : ["typescript"]);
+  // decorators, namespaces and `using` need the real compiler; everything else only needs its types removed
+  if (lang === "ts" && needsCompiler(code)) code = await typescript("transpile", code);
+  else if (lang === "ts" || lang === "tsx") code = await strip(code, lang === "tsx" ? ["typescript", "jsx"] : ["typescript"]);
   return rewriteImports(code, resolveBareForWorker);
 }
 
@@ -157,10 +160,21 @@ export async function prepareReactCode(source: string, lang: SourceLang, autoFix
   return { code: rewriteImports(compiled, resolveBare), notes: fixed.notes };
 }
 
+/** Top-level await anywhere in the code, e.g. `console.log(await load())`. Only parses, never runs it. */
+function hasTopLevelAwait(code: string) {
+  if (!/\bawait\b/.test(code)) return false;
+  try {
+    new Function(code);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export async function prepareDomScript(source: string, lang: SourceLang) {
   let code = source;
   if (lang === "ts" || lang === "tsx") code = await strip(code, ["typescript"]);
-  const isModule = /^\s*(import|export)\s/m.test(code) || /^\s*await\s/m.test(code);
+  const isModule = /^\s*(import|export)\s/m.test(code) || hasTopLevelAwait(code);
   return { code: isModule ? rewriteImports(code, resolveBare) : code, isModule };
 }
 

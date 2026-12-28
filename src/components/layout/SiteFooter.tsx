@@ -26,6 +26,7 @@ export function SiteFooter() {
         </FooterCol>
         <FooterCol title="Practise">
           <FooterLink href="/playground">Playground</FooterLink>
+          <FooterLink href="/playground/typescript">TypeScript playground</FooterLink>
           <FooterLink href="/review">Review cards</FooterLink>
           <FooterLink href="/progress">My progress</FooterLink>
         </FooterCol>

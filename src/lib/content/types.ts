@@ -14,7 +14,7 @@ export type BoxType =
 export type Block =
   | { kind: "html"; html: string }
   | { kind: "heading"; level: 2 | 3; id: string; html: string; num?: string; practice?: boolean }
-  | { kind: "code"; id: string; lang: string; code: string; html: string; runtime: RuntimeKind | null }
+  | { kind: "code"; id: string; lang: string; code: string; html: string; runtime: RuntimeKind | null; checkable: boolean }
   | { kind: "mermaid"; id: string; code: string }
   | { kind: "box"; type: Exclude<BoxType, "question" | "exercise">; titleHtml: string; blocks: Block[] }
   | { kind: "question"; id: string; num: number; titleHtml: string; titleText: string; prompt: Block[]; blocks: Block[] }
@@ -46,6 +46,10 @@ export interface TrackMeta {
   glyph: string;
   order: number;
   runtime: RuntimeKind;
+  /** code blocks get a "Check types" button (the TypeScript track) */
+  typecheck?: boolean;
+  /** extra search keywords for the <meta> tags and structured data */
+  keywords?: string[];
   courses: string[];
 }
 
@@ -60,6 +64,7 @@ export interface CourseMeta {
   glyph: string;
   order: number;
   volume: string;
+  keywords?: string[];
 }
 
 export interface ChapterSummary {

@@ -112,7 +112,9 @@ importScripts("./inspect.js", "./console-shim.js");
         post({ type: "status", phase: "done", ms: performance.now() - started, mode: "script" });
         return;
       } catch (e) {
-        if (e instanceof SyntaxError && /await|import|export|module/i.test(e.message)) {
+        // Top-level await is a syntax error in a script, reported in many ways ("missing ) after argument list").
+        // Nothing has run yet, so the code can simply start again as a module.
+        if (e instanceof SyntaxError && (/\bawait\b/.test(code) || /await|import|export|module/i.test(e.message))) {
           return runModule(code, started);
         }
         fail(e, e instanceof SyntaxError ? "" : "Uncaught ");

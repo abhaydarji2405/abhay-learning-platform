@@ -25,6 +25,7 @@ export async function generateMetadata(props: PageProps<"/[track]">): Promise<Me
     title: `${t.title} courses: ${t.tagline.replace(/\.$/, "")}`,
     description: t.description,
     path: t.href,
+    keywords: t.keywords,
     imageAlt: `${t.title} courses on Learning Lab: ${t.courseList.length} free courses`,
   });
 }
@@ -52,6 +53,7 @@ export default async function TrackPage(props: PageProps<"/[track]">) {
           name: c.title,
           description: c.subtitle,
           url: absoluteUrl(c.href),
+          ...(c.keywords ? { keywords: c.keywords.join(", ") } : {}),
           provider: providerLd,
         },
       })),

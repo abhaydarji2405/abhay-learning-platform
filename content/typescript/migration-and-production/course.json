@@ -1,0 +1,18 @@
+{
+  "title": "Migration & TypeScript in Production",
+  "subtitle": "Move a JavaScript or React codebase to TypeScript step by step, then tsconfig, validation, backends, linting, performance, publishing and upgrading to TypeScript 7.",
+  "level": "Intermediate → Expert",
+  "accent": "#fb923c",
+  "glyph": "TS+",
+  "accentInk": "#c2410c",
+  "order": 4,
+  "volume": "TypeScript 4",
+  "keywords": [
+    "migrate JavaScript to TypeScript",
+    "convert React app to TypeScript",
+    "PropTypes to TypeScript",
+    "tsconfig explained",
+    "TypeScript 7 upgrade",
+    "strictNullChecks migration"
+  ]
+}

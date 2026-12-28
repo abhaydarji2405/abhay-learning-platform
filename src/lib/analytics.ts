@@ -63,6 +63,7 @@ export const EVENTS = [
   "exercise_solution_reveal",
   // code blocks and playground
   "code_run",
+  "code_check_types",
   "code_copy",
   "code_edit",
   "code_open_playground",

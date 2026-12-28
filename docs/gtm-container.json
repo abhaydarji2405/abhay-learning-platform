@@ -503,7 +503,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(chapter_view|chapter_read_progress|chapter_complete|chapter_uncomplete|course_complete|question_reveal|question_self_grade|exercise_try|exercise_solution_reveal|code_run|code_copy|code_edit|code_open_playground|playground_mode_change|playground_template_load|playground_share|playground_reset|review_session_start|review_card_grade|review_session_complete|review_session_end|progress_export|progress_import|progress_reset|search_open|search|search_select|theme_change|cta_click|page_not_found|web_vitals)$"
+                "value": "^(chapter_view|chapter_read_progress|chapter_complete|chapter_uncomplete|course_complete|question_reveal|question_self_grade|exercise_try|exercise_solution_reveal|code_run|code_check_types|code_copy|code_edit|code_open_playground|playground_mode_change|playground_template_load|playground_share|playground_reset|review_session_start|review_card_grade|review_session_complete|review_session_end|progress_export|progress_import|progress_reset|search_open|search|search_select|theme_change|cta_click|page_not_found|web_vitals)$"
               }
             ]
           }

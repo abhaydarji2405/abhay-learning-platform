@@ -21,10 +21,12 @@ import {
 import { useRunner } from "@/lib/runner/useRunner";
 import { useSqlRunner } from "@/lib/runner/sql";
 import { SqlResults } from "./SqlResults";
-import { decodeState, encodeState, type PlaygroundMode, type PlaygroundState } from "@/lib/runner/share";
+import { decodeState, playgroundHref, type PlaygroundMode, type PlaygroundState } from "@/lib/runner/share";
 import { ConsoleView, PreviewFrame } from "./RunnerOutput";
 import type { EditorLang } from "./CodeEditor";
 import { TEMPLATES, type Template } from "./templates";
+import { TypeResults } from "./TypeResults";
+import { typescript, type TsCheckResult } from "@/lib/runner/typescript";
 import { track } from "@/lib/analytics";
 
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
@@ -43,6 +45,7 @@ const MODES: { id: PlaygroundMode; label: string; icon: typeof Braces }[] = [
 ];
 
 type FileId = "code" | "css" | "html";
+type OutputTab = "console" | "problems" | "js" | "dts";
 
 function filesFor(s: PlaygroundState): { id: FileId; name: string; lang: EditorLang }[] {
   if (s.mode === "react")
@@ -99,9 +102,9 @@ function useDrag(onMove: (e: PointerEvent) => void) {
   return { dragging, start: () => setDragging(true) };
 }
 
-export function Playground() {
+export function Playground({ initialMode = "javascript" }: { initialMode?: PlaygroundMode }) {
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState<PlaygroundState>(TEMPLATES[0].state);
+  const [state, setState] = useState<PlaygroundState>(() => firstTemplate(initialMode).state);
   const [drafts, setDrafts] = useState<Saved["drafts"]>({});
   const [file, setFile] = useState<FileId>("code");
   const [strict, setStrict] = useState(true);
@@ -110,6 +113,9 @@ export function Playground() {
   const [menu, setMenu] = useState(false);
   const [split, setSplit] = useState(50);
   const [vsplit, setVsplit] = useState(62);
+  const [tab, setTab] = useState<OutputTab>("console");
+  const [types, setTypes] = useState<{ result: TsCheckResult | null; error?: string }>({ result: null });
+  const [emitted, setEmitted] = useState<{ js: string; dts: string } | null>(null);
   const runner = useRunner();
   const sqlRunner = useSqlRunner();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -120,6 +126,20 @@ export function Playground() {
   const active = files.find((f) => f.id === file) ?? files[0];
   const hasPreview = state.mode === "react" || state.mode === "web";
   const isSql = state.mode === "sql";
+  const isTyped = state.mode === "typescript" || (state.mode === "react" && !!state.ts);
+  const outputTabs: { id: OutputTab; label: string }[] = isTyped
+    ? [
+        { id: "console", label: "Console" },
+        { id: "problems", label: "Problems" },
+        ...(state.mode === "typescript"
+          ? ([
+              { id: "js", label: "JS output" },
+              { id: "dts", label: ".d.ts" },
+            ] as const)
+          : []),
+      ]
+    : [];
+  const activeTab = outputTabs.some((t) => t.id === tab) ? tab : "console";
   const busy = isSql
     ? sqlRunner.status === "running" || sqlRunner.status === "starting"
     : runner.status === "running" || runner.status === "compiling";
@@ -145,13 +165,18 @@ export function Playground() {
       setStrict(saved.strict ?? true);
       setAutoRun(saved.autoRun ?? true);
     }
-    if (!loadFromHash() && saved?.current) setState(saved.current);
+    if (!loadFromHash()) {
+      // a language page (/playground/typescript) opens in its language, with your last draft in it
+      if (initialMode === "javascript") {
+        if (saved?.current) setState(saved.current);
+      } else setState(saved?.current.mode === initialMode ? saved.current : saved?.drafts?.[initialMode] ?? firstTemplate(initialMode).state);
+    }
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     const onHash = () => loadFromHash();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [loadFromHash]);
+  }, [loadFromHash, initialMode]);
 
   // ---- autosave (debounced)
   useEffect(() => {
@@ -210,6 +235,24 @@ export function Playground() {
     return () => clearTimeout(id);
   }, [state, strict, ready, autoRun, hasPreview, stableRun]);
 
+  // ---- types
+  const onTypes = useCallback((result: TsCheckResult | null, error?: string) => setTypes({ result, error }), []);
+  const wantsEmit = state.mode === "typescript" && (activeTab === "js" || activeTab === "dts");
+  useEffect(() => {
+    if (!wantsEmit) return;
+    let live = true;
+    const id = setTimeout(() => {
+      typescript("emit", state.code, "ts").then(
+        (out) => live && setEmitted(out),
+        (e: unknown) => live && setEmitted({ js: `// ${e instanceof Error ? e.message : e}`, dts: "" })
+      );
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [wantsEmit, state.code]);
+
   // ---- actions
   const update = (id: FileId, v: string) => setState((s) => ({ ...s, [id]: v }));
 
@@ -220,6 +263,8 @@ export function Playground() {
     const next = drafts[mode] ?? firstTemplate(mode).state;
     setState(next);
     setFile(mode === "web" ? "html" : "code");
+    setTypes({ result: null });
+    setEmitted(null);
     runner.clear();
     sqlRunner.clear();
     firstRun.current = true;
@@ -245,7 +290,7 @@ export function Playground() {
   };
 
   const share = async () => {
-    const url = `${window.location.origin}/playground#code=${encodeState(state)}`;
+    const url = `${window.location.origin}${playgroundHref(state)}`;
     try {
       await navigator.clipboard.writeText(url);
       track("playground_share", { mode: state.mode, method: "clipboard" });
@@ -410,12 +455,14 @@ export function Playground() {
           <div className="min-h-0 flex-1 overflow-hidden">
             {ready ? (
               <CodeEditor
-                key={`${state.mode}-${active.id}`}
+                key={`${state.mode}-${active.id}-${active.lang}`}
                 value={(state[active.id] as string | undefined) ?? ""}
                 onChange={(v) => update(active.id, v)}
                 lang={active.lang}
                 onRun={keyboardRun}
                 height="100%"
+                typecheck={isTyped}
+                onTypes={onTypes}
                 ariaLabel={`${active.name} editor`}
               />
             ) : (
@@ -457,8 +504,56 @@ export function Playground() {
               />
             </>
           )}
+          {!!outputTabs.length && (
+            <div className="flex flex-none items-center gap-1 border-b border-white/[.06] bg-[var(--code-bg)] px-2 pt-1" role="tablist" aria-label="Output">
+              {outputTabs.map((t) => {
+                const count = t.id === "problems" ? types.result?.diagnostics.length ?? 0 : 0;
+                return (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={activeTab === t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`relative flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                      activeTab === t.id ? "text-slate-100" : "text-slate-500 hover:text-slate-300"
+                    }`}
+                  >
+                    {t.label}
+                    {t.id === "problems" && types.result && (
+                      <span
+                        className={`rounded-full px-1.5 text-[10.5px] font-semibold ${
+                          count ? "bg-rose-500/20 text-rose-200" : "bg-emerald-500/15 text-emerald-200"
+                        }`}
+                      >
+                        {count || "✓"}
+                      </span>
+                    )}
+                    {activeTab === t.id && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-sky-400" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="relative min-h-0 flex-1">
-            {isSql ? (
+            {activeTab === "problems" ? (
+              <TypeResults
+                code={state.code}
+                result={types.result}
+                status={types.error ? "failed" : "checking"}
+                error={types.error}
+                className="absolute inset-0"
+              />
+            ) : activeTab !== "console" ? (
+              <pre className="absolute inset-0 overflow-auto bg-[var(--code-bg)] px-4 py-3 font-mono text-[12.5px] leading-[1.65] text-slate-200">
+                {!emitted
+                  ? "// compiling…"
+                  : activeTab === "js"
+                    ? emitted.js || "// no JavaScript: the code holds only types"
+                    : emitted.dts.trim() && emitted.dts.trim() !== "export {};"
+                      ? emitted.dts
+                      : "// Empty: a .d.ts file describes what the code exports.\n// Write `export` before a function, type or const to see it here."}
+              </pre>
+            ) : isSql ? (
               <SqlResults
                 results={sqlRunner.results}
                 status={sqlRunner.status}

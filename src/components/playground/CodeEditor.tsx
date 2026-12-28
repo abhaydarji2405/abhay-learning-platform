@@ -7,6 +7,8 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
+import type { TsCheckResult } from "@/lib/runner/typescript";
+import { typeScriptExtensions } from "./tsExtensions";
 
 export type EditorLang = "js" | "ts" | "jsx" | "tsx" | "html" | "css" | "sql";
 
@@ -45,6 +47,8 @@ export default function CodeEditor({
   height,
   autoFocus,
   ariaLabel = "Code editor",
+  typecheck = false,
+  onTypes,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -55,7 +59,12 @@ export default function CodeEditor({
   height?: string;
   autoFocus?: boolean;
   ariaLabel?: string;
+  /** check types while typing, with hovers and completions from the TypeScript compiler (ts and tsx only) */
+  typecheck?: boolean;
+  /** result of each type check; must be a stable function */
+  onTypes?: (result: TsCheckResult | null, error?: string) => void;
 }) {
+  const typed = typecheck && (lang === "ts" || lang === "tsx");
   const extensions = useMemo(() => {
     const language =
       lang === "sql"
@@ -83,8 +92,9 @@ export default function CodeEditor({
         },
       ])
     );
-    return [language, surface, run, EditorView.lineWrapping, EditorView.contentAttributes.of({ "aria-label": ariaLabel })];
-  }, [lang, onRun, ariaLabel]);
+    const types = typed ? typeScriptExtensions(lang === "tsx" ? "tsx" : "ts", onTypes) : [];
+    return [language, surface, run, types, EditorView.lineWrapping, EditorView.contentAttributes.of({ "aria-label": ariaLabel })];
+  }, [lang, onRun, ariaLabel, typed, onTypes]);
 
   return (
     <CodeMirror
@@ -100,7 +110,7 @@ export default function CodeEditor({
         lineNumbers: true,
         foldGutter: false,
         highlightActiveLine: true,
-        autocompletion: true,
+        autocompletion: !typed, // the type checker brings its own completions
         bracketMatching: true,
         closeBrackets: true,
         indentOnInput: true,

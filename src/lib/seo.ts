@@ -12,6 +12,7 @@ export function pageMetadata({
   type = "website",
   noindex = false,
   imageAlt,
+  keywords,
 }: {
   /** page title without the site suffix (the root layout adds " | Learning Lab") */
   title: string;
@@ -25,6 +26,8 @@ export function pageMetadata({
    * Next.js pick up the file-based image and its static alt.
    */
   imageAlt?: string;
+  /** page-specific keywords; without them the page gets the site-wide list from the root layout */
+  keywords?: string[];
 }): Metadata {
   const full = `${title} | ${site.name}`;
   const images = imageAlt
@@ -33,6 +36,7 @@ export function pageMetadata({
   return {
     title,
     description,
+    ...(keywords?.length ? { keywords } : {}),
     alternates: { canonical: path },
     openGraph: {
       type,

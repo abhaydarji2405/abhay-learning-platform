@@ -42,3 +42,6 @@ next-env.d.ts
 
 # PGlite runtime files, copied from node_modules by scripts/copy-pglite.mjs
 /public/runner/pglite/
+
+# TypeScript compiler for the browser, copied from node_modules by scripts/copy-typescript.mjs
+/public/runner/typescript/

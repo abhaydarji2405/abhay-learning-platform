@@ -31,6 +31,7 @@ export async function generateMetadata(props: PageProps<"/[track]/[course]/[chap
     description: chapterDescription(data.chapter.title, data.course.title, data.chapter.num, seo?.goals ?? []),
     path: data.chapter.href,
     type: "article",
+    keywords: data.course.keywords && [data.chapter.title, ...data.course.keywords],
     imageAlt: `${data.chapter.title}, chapter ${data.chapter.num} of ${data.course.title} on Learning Lab`,
   });
 }
@@ -53,6 +54,8 @@ export default async function ChapterPage(props: PageProps<"/[track]/[course]/[c
   const data = getChapter(track, course, chapter);
   if (!data) notFound();
   const { chapter: ch, course: co, track: tr, prev, next } = data;
+
+  const blockContext = { chapterKey: ch.key, chapterTitle: ch.title, typecheck: tr.typecheck };
 
   const sidebarCourses = tr.courseList.map((c) => ({
     slug: c.slug,
@@ -165,11 +168,11 @@ export default async function ChapterPage(props: PageProps<"/[track]/[course]/[c
 
             {ch.goals && ch.goals.kind === "box" && (
               <Callout type="goals" titleHtml="">
-                <Blocks blocks={ch.goals.blocks} ctx={{ chapterKey: ch.key, chapterTitle: ch.title }} />
+                <Blocks blocks={ch.goals.blocks} ctx={blockContext} />
               </Callout>
             )}
 
-            <Blocks blocks={ch.blocks} ctx={{ chapterKey: ch.key, chapterTitle: ch.title }} />
+            <Blocks blocks={ch.blocks} ctx={blockContext} />
 
             <LessonFooter
               chapterKey={ch.key}

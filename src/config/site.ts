@@ -3,12 +3,17 @@ export const site = {
   shortName: "Learning Lab",
   tagline: "Learn anything, from your first line to expert level.",
   /** used for <title> on the home page */
-  homeTitle: "Learning Lab: free interactive JavaScript, React, SQL & database courses",
+  homeTitle: "Learning Lab: free JavaScript, TypeScript, React & SQL courses",
   description:
-    "Free interactive courses with plain-words explanations, runnable code, practice questions and spaced review. JavaScript, React with Redux, and databases (SQL, PostgreSQL, migrations, NoSQL), with SQL that runs in your browser.",
+    "Free JavaScript, TypeScript, React and SQL courses in plain words: code that runs in your browser, practice questions and spaced review, from beginner to expert.",
   keywords: [
     "learn JavaScript",
     "learn React",
+    "learn TypeScript",
+    "TypeScript course",
+    "TypeScript for React developers",
+    "JavaScript to TypeScript migration",
+    "TypeScript playground",
     "Redux tutorial",
     "React hooks",
     "frontend architecture",

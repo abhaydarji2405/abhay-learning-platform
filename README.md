@@ -8,9 +8,10 @@ Live at **https://learning.abhaydarji.com**.
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Courses | `/javascript`, `/react`, `/databases` | Tracks → courses → chapters, built from the markdown in `content/` |
-| Lessons | `/[track]/[course]/[chapter]` | Every code block has **Run**, **Edit**, **Copy** and **Open in playground**. Questions hide their answers; challenges hide their solutions |
+| Courses | `/javascript`, `/react`, `/typescript`, `/databases` | Tracks → courses → chapters, built from the markdown in `content/` |
+| Lessons | `/[track]/[course]/[chapter]` | Every code block has **Run**, **Edit**, **Copy** and **Open in playground**; TypeScript lessons also have **Check types**. Questions hide their answers; challenges hide their solutions |
 | Playground | `/playground` | JavaScript, TypeScript, React (JSX/TSX), HTML/CSS/JS and SQL (PostgreSQL with the sample shop database). Has Redux Toolkit, RTK Query, react-redux, React Router, Zustand and TanStack Query built in. Share links, autosave |
+| TypeScript playground | `/playground/typescript` | The same playground, opened in TypeScript: live type errors, types on hover, autocomplete, `// ^?` queries, JavaScript output and `.d.ts` |
 | Review | `/review` | Spaced-repetition flashcards made from every chapter's questions |
 | Progress | `/progress` | Chapters done, streak, mastered cards, backup and restore |
 | Search | `⌘K` or `/` anywhere | Searches every chapter and section |
@@ -81,7 +82,7 @@ Structured data per page:
 - **Track:** `BreadcrumbList` and an `ItemList` of its courses.
 - **Course:** `BreadcrumbList` and `Course`, marked free, with workload and chapter list.
 - **Chapter:** `BreadcrumbList`, `TechArticle`/`LearningResource` with the last-edited date, and a `Quiz` built from its practice questions.
-- **Playground:** `SoftwareApplication`.
+- **Playground** and **TypeScript playground:** `SoftwareApplication`.
 
 Chapter descriptions are written from each chapter's `:::goals` list, so good goals give good search snippets. `/progress` is marked `noindex` because it only shows data from the visitor's own browser.
 
@@ -92,6 +93,7 @@ The share images use [Departure Mono](https://departuremono.com/) (SIL Open Font
 Code runs only in the visitor's browser. Nothing is sent to a server.
 
 - **Plain JavaScript and TypeScript** run in a Web Worker. TypeScript is compiled in the browser with Sucrase. A watchdog stops code that never gives control back, such as an infinite loop, after 3 seconds.
+- **Type checking** uses the real TypeScript compiler, in its own Web Worker (`public/runner/ts-worker.js`, called through `src/lib/runner/typescript.ts`). It loads on the first **Check types** or when a TypeScript editor opens (about 2 MB compressed, once). `scripts/copy-typescript.mjs` copies the compiler and the type files of the standard library and React into `public/runner/typescript/` (git-ignored) before `npm run dev` and `npm run build`. It must stay on **TypeScript 6.x**: from version 7 the compiler is a native program that cannot run in a browser this way. Code that Sucrase cannot compile (decorators, `using`) goes through the same compiler before it runs.
 - **React, DOM and HTML** run in a sandboxed `<iframe>` with no access to the site.
 - **Packages** (`react`, `@reduxjs/toolkit`, `react-router`, `zustand`, `@tanstack/react-query` …) load from the esm.sh CDN through an import map. To add a package or change a version, edit `VERSIONS` in `src/lib/runner/importmap.ts`.
 - **SQL** (` ```sql ` blocks and the playground's SQL mode) runs on a real PostgreSQL compiled to WebAssembly ([PGlite](https://pglite.dev)) inside a module worker. Each run gets a fresh copy of the sample "shop" database (`public/downloads/shop.sql`, also the public download for readers), or an empty database when the script starts with `-- db: empty`. Statements run one by one like psql, so an error does not stop the rest. The first run downloads about 5 MB; later runs take a fraction of a second. A watchdog stops a query that runs for more than 15 seconds.
@@ -104,30 +106,33 @@ Code fences that are shown but never run: anything not JavaScript/TypeScript/HTM
 
 Everything comes from the `content/` folder, so a new subject is just new files. No code changes are needed.
 
+The **TypeScript** track (`content/typescript/`) is copied from the TypeScript Mastery books in the same way: edit `~/Documents/Abhay/TypeScript-Learning-Guides/content/`, check with `node qa.mjs`, then run `node sync-site.mjs`, all in that `build/` folder. `public/runner/ts-check.js` is shared with the books; keep both copies the same.
+
 The **Databases** track (`content/databases/`) is copied from the Database Mastery books: edit the chapters in `~/Documents/Abhay/Database-Learning-Guides/content/`, check them with `node qa.mjs` there, then run `node sync-site.mjs` in its `build/` folder.
 
 ```
 content/
-  typescript/                 ← track slug (the URL is /typescript)
+  git/                        ← track slug (the URL is /git)
     track.json
-    basics/                   ← course slug (/typescript/basics)
+    basics/                   ← course slug (/git/basics)
       course.json
-      01-why-typescript.md    ← chapter (/typescript/basics/why-typescript)
-      02-types.md
+      01-why-git.md           ← chapter (/git/basics/why-git)
+      02-commits.md
 ```
 
 `track.json`:
 
 ```json
 {
-  "title": "TypeScript",
-  "tagline": "Types that catch mistakes before you run.",
+  "title": "Git",
+  "tagline": "From your first commit to clean history.",
   "description": "One or two sentences shown on the home page and the track page.",
-  "accent": "#3178c6",
-  "accentInk": "#1e4f8a",
-  "glyph": "TS",
-  "order": 4,
+  "accent": "#f97316",
+  "accentInk": "#c2410c",
+  "glyph": "GIT",
+  "order": 5,
   "runtime": "js",
+  "keywords": ["learn Git", "Git tutorial"],
   "courses": ["basics"]
 }
 ```
@@ -135,19 +140,21 @@ content/
 - `courses` sets the course order. Leave it out to include every course folder.
 - `accent` colours the track in dark mode and `accentInk` in light mode.
 - `glyph` is a 1–3 character badge.
+- `keywords` (optional, also in `course.json`) fills the page keywords and structured data.
+- `"typecheck": true` adds **Check types** to every TypeScript block of the track.
 
 `course.json`:
 
 ```json
 {
-  "title": "TypeScript Basics",
+  "title": "Git Basics",
   "subtitle": "What the course covers, in one line.",
   "level": "Beginner → Intermediate",
-  "accent": "#3178c6",
-  "accentInk": "#1e4f8a",
-  "glyph": "TS",
+  "accent": "#f97316",
+  "accentInk": "#c2410c",
+  "glyph": "GIT",
   "order": 1,
-  "volume": "TypeScript 1"
+  "volume": "Git 1"
 }
 ```
 
@@ -174,7 +181,7 @@ Run `npm run build` to check that everything parses.
 ```
 content/                     lesson markdown (the source of truth)
 public/brand/                favicon and app icons
-public/runner/               worker, iframe bridge and console formatting for the code runner
+public/runner/               workers, type checker, iframe bridge and console formatting for the code runner
 src/app/                     routes (home, track, course, chapter, playground, review, progress, privacy),
                              share images, manifest, sitemap, robots
 src/assets/fonts/            Departure Mono for share images (OFL)

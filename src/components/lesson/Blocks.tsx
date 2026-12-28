@@ -43,6 +43,8 @@ export function Callout({
 export interface BlockContext {
   chapterKey: string;
   chapterTitle: string;
+  /** offer "Check types" on code blocks (from track.json) */
+  typecheck?: boolean;
 }
 
 export function Blocks({ blocks, ctx }: { blocks: Block[]; ctx: BlockContext }) {
@@ -73,7 +75,7 @@ export function Blocks({ blocks, ctx }: { blocks: Block[]; ctx: BlockContext }) 
               </h3>
             );
           case "code":
-            return <CodeBlock key={b.id} id={b.id} code={b.code} html={b.html} lang={b.lang} runtime={b.runtime} />;
+            return <CodeBlock key={b.id} id={b.id} code={b.code} html={b.html} lang={b.lang} runtime={b.runtime} checkable={!!ctx.typecheck && b.checkable} />;
           case "mermaid":
             return <Mermaid key={b.id} id={b.id} code={b.code} />;
           case "box":

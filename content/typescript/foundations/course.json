@@ -1,0 +1,18 @@
+{
+  "title": "TypeScript Foundations",
+  "subtitle": "From your first annotation to unions, narrowing, interfaces, classes, generics, async code and three small projects.",
+  "level": "Beginner → Intermediate",
+  "accent": "#60a5fa",
+  "glyph": "TS",
+  "accentInk": "#1e4f8a",
+  "order": 1,
+  "volume": "TypeScript 1",
+  "keywords": [
+    "learn TypeScript",
+    "TypeScript tutorial for beginners",
+    "TypeScript basics",
+    "type narrowing",
+    "discriminated unions",
+    "TypeScript generics explained"
+  ]
+}

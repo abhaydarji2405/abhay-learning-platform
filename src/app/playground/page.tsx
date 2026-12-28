@@ -5,9 +5,9 @@ import { breadcrumbLd, freeOffer, pageMetadata, personLd } from "@/lib/seo";
 import { absoluteUrl, site } from "@/config/site";
 
 const description =
-  "Write and run JavaScript, TypeScript, React (with Redux Toolkit, React Router, Zustand and TanStack Query), HTML/CSS and SQL on a real PostgreSQL database, right in the browser. Free, no sign-up.";
+  "Write and run JavaScript, TypeScript with live type checking, React with Redux, HTML/CSS and SQL on real PostgreSQL, right in the browser. Free, no sign-up.";
 
-export const metadata: Metadata = pageMetadata({ title: "Online JavaScript, React & SQL playground", description, path: "/playground" });
+export const metadata: Metadata = pageMetadata({ title: "Online JavaScript, TypeScript, React & SQL playground", description, path: "/playground" });
 
 const ld = [
   breadcrumbLd([{ name: "Playground", path: "/playground" }]),
@@ -26,6 +26,7 @@ const ld = [
     author: personLd,
     featureList: [
       "Run JavaScript and TypeScript",
+      "TypeScript type checking, hover types and JavaScript output",
       "Live React preview with Redux Toolkit, React Router, Zustand and TanStack Query",
       "HTML/CSS preview",
       "SQL on PostgreSQL in the browser with a sample database",
@@ -39,6 +40,7 @@ export default function PlaygroundPage() {
   return (
     <>
       <JsonLd data={ld} />
+      <h1 className="sr-only">Code playground</h1>
       <Playground />
     </>
   );

@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { blocksToHtml, parseChapter, stripHtml, type ParsedChapter } from "./markdown";
+import { blocksToHtml, parseChapter, stripHtml, type ParsedChapter, type ParseOptions } from "./markdown";
 import type {
   Chapter,
   ChapterSummary,
@@ -33,11 +33,11 @@ let cacheSignature = "";
 // Parsed chapters, reused until the file changes (keeps `next dev` fast while still live-reloading edits).
 const parseCache = new Map<string, { mtimeMs: number; num: number; parsed: ParsedChapter }>();
 
-function parseFile(file: string, slug: string, num: number): ParsedChapter {
+function parseFile(file: string, slug: string, num: number, options: ParseOptions): ParsedChapter {
   const { mtimeMs } = fs.statSync(file);
   const hit = parseCache.get(file);
   if (hit && hit.mtimeMs === mtimeMs && hit.num === num) return hit.parsed;
-  const parsed = parseChapter(fs.readFileSync(file, "utf8"), slug, num);
+  const parsed = parseChapter(fs.readFileSync(file, "utf8"), slug, num, options);
   parseCache.set(file, { mtimeMs, num, parsed });
   return parsed;
 }
@@ -97,7 +97,7 @@ function load(): Library {
       const summaries: ChapterSummary[] = files.map((file, i) => {
         const slug = file.replace(/^\d+-/, "").replace(/\.md$/, "");
         const filePath = path.join(courseDir, file);
-        const parsed = parseFile(filePath, slug, i + 1);
+        const parsed = parseFile(filePath, slug, i + 1, { runZod: meta.typecheck });
         const summary: ChapterSummary = {
           slug,
           track: trackSlug,

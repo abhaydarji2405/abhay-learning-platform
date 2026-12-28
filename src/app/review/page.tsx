@@ -6,7 +6,7 @@ import { ReviewApp } from "@/components/review/ReviewApp";
 export const metadata: Metadata = pageMetadata({
   title: "Review flashcards",
   description:
-    "Spaced-repetition flashcards built from every chapter's practice questions, so JavaScript, React and database concepts stick.",
+    "Spaced-repetition flashcards built from every chapter's practice questions, so JavaScript, TypeScript, React and database concepts stick.",
   path: "/review",
 });
 

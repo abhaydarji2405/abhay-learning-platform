@@ -104,6 +104,9 @@ export function highlight(code: string, lang: string) {
 
 const REACT_HINT =
   /from\s+['"]react(?:-dom)?(?:\/[\w-]+)?['"]|<[A-Z][\w.]*[\s/>]|return\s*\(\s*<[\w>]|=>\s*\(\s*<[\w>]|\buse(?:State|Effect|Ref|Reducer|Context|Memo|Callback|Transition|Id|Optimistic|ActionState)\s*\(/;
+/** A .ts file cannot hold JSX: there, `<T extends …>` and `<User>` are type syntax. Only imports and hooks count. */
+const REACT_HINT_TS =
+  /^\s*import\s+(?!type\b)[^;]*from\s+['"]react(?:-dom)?(?:\/[\w-]+)?['"]|\buse(?:State|Effect|Ref|Reducer|Context|Memo|Callback|Transition|Id|Optimistic|ActionState)\s*[<(]/m;
 const DOM_HINT =
   /\bdocument\.|\bwindow\.(?!setTimeout|clearTimeout)|addEventListener\(|querySelector|getElementById|requestAnimationFrame|IntersectionObserver|ResizeObserver|MutationObserver|\bnavigator\.|new\s+Worker\(/;
 const NODE_ONLY =
@@ -112,15 +115,25 @@ const NODE_ONLY =
 const SERVER_LIBS =
   /(?:from\s+|import\s*\(\s*|import\s+)['"](?:pg|pg-pool|pg-promise|pg-cursor|pg-copy-streams|postgres|mysql2?|better-sqlite3|sqlite3|@prisma\/[\w-]+|prisma|drizzle-orm[\w/-]*|drizzle-kit|knex|kysely[\w/-]*|typeorm|sequelize|mongodb|mongoose|ioredis|redis|@redis\/[\w-]+|@neondatabase\/[\w-]+|@vercel\/postgres|@supabase\/[\w-]+|@aws-sdk\/[\w-]+|cassandra-driver|neo4j-driver|@elastic\/[\w-]+|@opensearch-project\/[\w-]+|kafkajs|bullmq|node-pg-migrate|testcontainers|@testcontainers\/[\w-]+|vitest|@electric-sql\/pglite[\w/-]*|dataloader|zod|fastify|hono|express)['"]/;
 
+/** Can the browser's type checker handle this block? It knows the DOM and React, but no other packages. */
+function isCheckable(lang: string, code: string, flags: string[]) {
+  const typed = lang === "ts" || lang === "tsx" || ((lang === "js" || lang === "jsx") && flags.includes("check"));
+  if (!typed || flags.includes("nocheck")) return false;
+  const imports = [...code.matchAll(/^\s*(?:import|export)\b[^"';]*?from\s+["']([^"']+)["']/gm)].map((m) => m[1]);
+  return imports.every((name) => /^react(?:-dom)?(?:\/|$)/.test(name));
+}
+
 export function detectRuntime(lang: string, code: string): RuntimeKind | null {
   const l = lang.toLowerCase();
   if (l === "html") return "web";
   if (l === "sql") return "sql";
   const isScript = ["js", "javascript", "mjs", "ts", "typescript", "jsx", "tsx"].includes(l);
   if (!isScript) return null;
+  // `declare` promises a value that does not exist here: such examples can only be type-checked
+  if (/^ts|^typescript/.test(l) && /^declare (?!global|module|const \w+: unique)/m.test(code)) return null;
   if (NODE_ONLY.test(code) || SERVER_LIBS.test(code)) return null;
   if (l === "jsx" || l === "tsx") return "react";
-  if (REACT_HINT.test(code)) return "react";
+  if ((/^(ts|typescript)$/.test(l) ? REACT_HINT_TS : REACT_HINT).test(code)) return "react";
   if (DOM_HINT.test(code)) return "web";
   return "js";
 }
@@ -180,6 +193,12 @@ interface Ctx {
   ids: Set<string>;
   toc: TocItem[];
   sections: { id: string; title: string; text: string[] }[];
+  options: ParseOptions;
+}
+
+export interface ParseOptions {
+  /** examples that only need Zod run in the browser (the TypeScript track); elsewhere they belong to server code */
+  runZod?: boolean;
 }
 
 function uniqueId(ctx: Ctx, base: string) {
@@ -282,7 +301,8 @@ function mdToBlocks(text: string, ctx: Ctx, inBox: boolean): Block[] {
       const c = tok as Tokens.Code;
       const [first, ...flags] = (c.lang || "").trim().split(/\s+/);
       const lang = first.toLowerCase() || "text";
-      const norun = flags.some((f) => f.toLowerCase() === "norun");
+      const norun = flags.includes("norun");
+      const forRuntime = ctx.options.runZod ? c.text.replace(/from\s+["']zod["']/g, "") : c.text;
       flush();
       if (lang === "mermaid") {
         blocks.push({ kind: "mermaid", id: `${ctx.chapter}-m${++ctx.mermaidCount}`, code: c.text });
@@ -293,7 +313,8 @@ function mdToBlocks(text: string, ctx: Ctx, inBox: boolean): Block[] {
           lang,
           code: c.text,
           html: highlight(c.text, lang),
-          runtime: norun ? null : detectRuntime(lang, c.text),
+          runtime: norun ? null : detectRuntime(lang, forRuntime),
+          checkable: isCheckable(lang, c.text, flags),
         });
       }
       continue;
@@ -338,7 +359,7 @@ export function blocksToHtml(blocks: Block[]): string {
     .join("\n");
 }
 
-export function parseChapter(md: string, chapter: string, chapterNum: number): ParsedChapter {
+export function parseChapter(md: string, chapter: string, chapterNum: number, options: ParseOptions = {}): ParsedChapter {
   const ctx: Ctx = {
     chapter,
     codeCount: 0,
@@ -348,6 +369,7 @@ export function parseChapter(md: string, chapter: string, chapterNum: number): P
     ids: new Set(),
     toc: [],
     sections: [{ id: "", title: "Introduction", text: [] }],
+    options,
   };
   const titleMatch = md.match(/^#\s+(.+)$/m);
   const title = titleMatch ? stripHtml(marked.parseInline(titleMatch[1]) as string) : chapter;

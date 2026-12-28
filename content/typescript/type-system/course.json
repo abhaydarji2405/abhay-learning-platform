@@ -1,0 +1,19 @@
+{
+  "title": "The Type System in Depth",
+  "subtitle": "Think in sets, then master keyof, generics, utility, mapped, conditional, template literal and recursive types, variance, brands and decorators.",
+  "level": "Intermediate → Expert",
+  "accent": "#a78bfa",
+  "glyph": "<T>",
+  "accentInk": "#6d28d9",
+  "order": 2,
+  "volume": "TypeScript 2",
+  "keywords": [
+    "advanced TypeScript",
+    "TypeScript utility types",
+    "mapped types",
+    "conditional types",
+    "infer keyword",
+    "template literal types",
+    "type challenges"
+  ]
+}

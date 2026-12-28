@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, ExternalLink, Pencil, Play, RotateCcw, Square } from "lucide-react";
+import { Check, Copy, ExternalLink, Pencil, Play, RotateCcw, ShieldCheck, Square } from "lucide-react";
 import type { RuntimeKind } from "@/lib/content/types";
 import { useRunner } from "@/lib/runner/useRunner";
 import { useSqlRunner } from "@/lib/runner/sql";
@@ -12,6 +12,8 @@ import { SqlResults } from "@/components/playground/SqlResults";
 import { langFromFence } from "@/lib/runner/transform";
 import { modeFor, playgroundHref } from "@/lib/runner/share";
 import { ConsoleView, PreviewFrame } from "@/components/playground/RunnerOutput";
+import { TypeResults, type TypeStatus } from "@/components/playground/TypeResults";
+import { typescript, type TsCheckResult, type TsLang } from "@/lib/runner/typescript";
 import type { EditorLang } from "@/components/playground/CodeEditor";
 import { track } from "@/lib/analytics";
 
@@ -74,17 +76,25 @@ export function CodeBlock({
   html,
   lang,
   runtime,
+  checkable = false,
 }: {
   id: string;
   code: string;
   html: string;
   lang: string;
   runtime: RuntimeKind | null;
+  /** show "Check types", which runs the TypeScript compiler in the browser */
+  checkable?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
   const [source, setSource] = useState(code);
   const [ran, setRan] = useState(false);
+  const [types, setTypes] = useState<{ status: TypeStatus; code: string; result: TsCheckResult | null; error?: string }>({
+    status: "idle",
+    code: "",
+    result: null,
+  });
   const runner = useRunner();
   const sqlRunner = useSqlRunner();
   const isSql = runtime === "sql";
@@ -109,6 +119,17 @@ export function CodeBlock({
     });
   }, [runtime, lang, source, code, runner, sqlRunner]);
 
+  const checkTypes = async () => {
+    track("code_check_types", { surface: "lesson", mode: lang.toLowerCase(), edited: source !== code });
+    setTypes((t) => ({ status: "checking", code: source, result: t.code === source ? t.result : null }));
+    try {
+      const result = await typescript("check", source, lang.toLowerCase() as TsLang);
+      setTypes({ status: "done", code: source, result });
+    } catch (e) {
+      setTypes({ status: "failed", code: source, result: null, error: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(source);
@@ -120,9 +141,8 @@ export function CodeBlock({
 
   const router = useRouter();
   const openInPlayground = () => {
-    if (!runtime) return;
-    track("code_open_playground", { surface: "lesson", runtime, mode: lang.toLowerCase() });
-    const s = modeFor(runtime, lang);
+    track("code_open_playground", { surface: "lesson", runtime: runtime ?? "none", mode: lang.toLowerCase() });
+    const s = modeFor(runtime ?? (lang.toLowerCase() === "tsx" ? "react" : "js"), lang);
     const state = s.mode === "web" && lang.toLowerCase() === "html" ? { ...s, html: source, code: "" } : { ...s, code: source };
     router.push(playgroundHref(state));
   };
@@ -155,7 +175,7 @@ export function CodeBlock({
         <span className="ml-2 truncate font-mono text-[11.5px] text-slate-400">{fileName ?? label}</span>
         {fileName && label && <span className="hidden text-[10px] uppercase tracking-wider text-slate-600 sm:inline">{label}</span>}
         <div className="ml-auto flex items-center gap-1">
-          {runtime && (
+          {(runtime || checkable) && (
             <>
               <IconButton
                 label={editing ? "Reset code" : "Edit this code"}
@@ -165,7 +185,7 @@ export function CodeBlock({
                     setEditing(false);
                   } else {
                     setEditing(true);
-                    track("code_edit", { surface: "lesson", runtime, mode: lang.toLowerCase() });
+                    track("code_edit", { surface: "lesson", runtime: runtime ?? "none", mode: lang.toLowerCase() });
                   }
                 }}
               >
@@ -189,6 +209,19 @@ export function CodeBlock({
               </motion.span>
             </AnimatePresence>
           </IconButton>
+          {checkable && (
+            <button
+              type="button"
+              onClick={checkTypes}
+              disabled={types.status === "checking"}
+              title="Check types with the TypeScript compiler"
+              className="ml-1 flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-sky-400/10 px-3 py-1 font-display text-xs font-semibold text-sky-200 transition-all hover:bg-sky-400/20 active:scale-95 disabled:opacity-60"
+            >
+              <ShieldCheck size={12} />
+              <span className="hidden sm:inline">Check types</span>
+              <span className="sm:hidden">Types</span>
+            </button>
+          )}
           {runtime && (
             <button
               type="button"
@@ -203,11 +236,15 @@ export function CodeBlock({
       </div>
 
       {editing ? (
-        <CodeEditor value={source} onChange={setSource} lang={editorLang(lang)} onRun={run} maxHeight="520px" autoFocus />
+        <CodeEditor value={source} onChange={setSource} lang={editorLang(lang)} onRun={runtime ? run : checkTypes} maxHeight="520px" autoFocus typecheck={checkable} />
       ) : (
         <pre className="code-scroll max-h-[620px] overflow-auto px-4 py-3.5 text-[13.5px] leading-[1.7] text-slate-200">
           <code className="hljs" dangerouslySetInnerHTML={{ __html: html }} />
         </pre>
+      )}
+
+      {types.status !== "idle" && types.code === source && (
+        <TypeResults code={types.code} result={types.result} status={types.status} error={types.error} className="max-h-80 border-t border-white/[.06]" />
       )}
 
       <div className="reveal" data-open={ran}>

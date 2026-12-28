@@ -1,9 +1,10 @@
 import type { PlaygroundState } from "@/lib/runner/share";
+import { TYPESCRIPT_TEMPLATES } from "./templates.typescript";
 
 export interface Template {
   id: string;
   label: string;
-  group: "JavaScript" | "React" | "State" | "Web" | "SQL";
+  group: "JavaScript" | "TypeScript" | "React" | "State" | "Web" | "SQL";
   state: PlaygroundState;
 }
 
@@ -82,37 +83,7 @@ main();
 `,
     },
   },
-  {
-    id: "ts-basics",
-    label: "TypeScript generics",
-    group: "JavaScript",
-    state: {
-      mode: "typescript",
-      code: `type Result<T> = { ok: true; value: T } | { ok: false; error: string };
-
-function parseAge(input: string): Result<number> {
-  const n = Number(input);
-  return Number.isInteger(n) && n >= 0
-    ? { ok: true, value: n }
-    : { ok: false, error: \`"\${input}" is not an age\` };
-}
-
-function groupBy<T, K extends PropertyKey>(items: T[], key: (item: T) => K) {
-  return items.reduce((acc, item) => {
-    (acc[key(item)] ||= []).push(item);
-    return acc;
-  }, {} as Record<K, T[]>);
-}
-
-for (const s of ["42", "-3", "abc"]) {
-  const r = parseAge(s);
-  console.log(r.ok ? \`age = \${r.value}\` : \`error: \${r.error}\`);
-}
-
-console.log(groupBy(["apple", "avocado", "banana"], (w) => w[0]));
-`,
-    },
-  },
+  ...TYPESCRIPT_TEMPLATES,
   {
     id: "react-counter",
     label: "Counter (useState)",

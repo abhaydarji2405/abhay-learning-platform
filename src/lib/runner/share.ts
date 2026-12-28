@@ -29,8 +29,11 @@ export function decodeState(hash: string): PlaygroundState | null {
   }
 }
 
+/** TypeScript has its own page (same playground, own title and description for search engines). */
+export const playgroundPath = (mode: PlaygroundMode) => (mode === "typescript" ? "/playground/typescript" : "/playground");
+
 export function playgroundHref(s: PlaygroundState) {
-  return `/playground#code=${encodeState(s)}`;
+  return `${playgroundPath(s.mode)}#code=${encodeState(s)}`;
 }
 
 export function modeFor(runtime: RuntimeKind, lang: string): PlaygroundState {

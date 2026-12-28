@@ -1,0 +1,18 @@
+{
+  "title": "TypeScript for React Developers",
+  "subtitle": "Props, events, state, refs, context, hooks, generic components, data fetching, React 19 actions, Next.js, Redux Toolkit and Zustand, with a full project.",
+  "level": "Intermediate → Advanced",
+  "accent": "#22d3ee",
+  "glyph": "TSX",
+  "accentInk": "#0e7490",
+  "order": 3,
+  "volume": "TypeScript 3",
+  "keywords": [
+    "TypeScript React",
+    "React TypeScript tutorial",
+    "type React props",
+    "useState TypeScript",
+    "React event types",
+    "generic React components"
+  ]
+}

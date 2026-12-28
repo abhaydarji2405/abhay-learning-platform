@@ -56,6 +56,7 @@ Each event carries these parameters, taken from the URL:
 | `exercise_try` | "Try it in the playground" on a coding challenge | `content_name`, `position`, `mode` |
 | `exercise_solution_reveal` | "Show solution" | `content_name`, `position` |
 | `code_run` | Run is pressed on a lesson example or in the playground (the playground's automatic live re-runs are not counted) | `surface`, `runtime` (lesson), `mode` (language), `edited` (lesson), `method` (playground: `button`/`keyboard`) |
+| `code_check_types` | Check types on a TypeScript code block | `surface`, `mode`, `edited` |
 | `code_copy` | Copy on a code block | `surface`, `runtime`, `mode` |
 | `code_edit` | Edit on a lesson example | `surface`, `runtime`, `mode` |
 | `code_open_playground` | "Open in playground" on a lesson example | `surface`, `runtime`, `mode` |
